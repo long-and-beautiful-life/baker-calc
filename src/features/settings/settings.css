@@ -1,0 +1,98 @@
+/* Mobile-first: всё в одну колонку; ≥1100px — «Расчёт» и «Данные» рядом */
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.settings-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings {
+  padding: 16px;
+  display: grid;
+  /* поля сами встают в ряд, когда хватает места */
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.settings--data {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings--data p {
+  margin: 0;
+  line-height: 21px;
+}
+
+.settings__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+@media (min-width: 700px) {
+  .settings__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 1100px) {
+  .settings-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.settings__h2 {
+  font-size: var(--fs-xl);
+}
+
+.field__hint {
+  margin-top: -2px;
+}
+
+.backup-status {
+  font-weight: var(--fw-bold);
+}
+
+.backup-status--stale {
+  color: var(--c-almost);
+}
+
+.backup-status--stale::before {
+  content: '! ';
+}
+
+.settings__confirm {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--c-loss-bg);
+  color: var(--c-text);
+}
+
+.settings__confirm .settings__actions {
+  margin-top: 10px;
+}
+
+.settings__result {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--c-good-bg);
+  color: var(--c-good);
+  font-weight: var(--fw-medium);
+}
+
+.settings__result--error {
+  background: var(--c-loss-bg);
+  color: var(--c-loss);
+}

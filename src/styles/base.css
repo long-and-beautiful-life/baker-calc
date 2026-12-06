@@ -1,0 +1,282 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font);
+  font-size: var(--fs-md);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums; /* цифры одной ширины — столбцы сумм ровные */
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: var(--c-accent);
+  font-weight: var(--fw-bold);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: var(--fw-heavy);
+}
+
+p {
+  margin: 0;
+}
+
+/* Только для читалок экрана */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * Hover — только там, где есть мышь. На тач-экране :hover «залипает» на элементе
+ * под пальцем: после удаления строки крестик следующей горел красным.
+ * Отклик на касание — через :active.
+ */
+
+/* ---------- Общие компоненты ---------- */
+
+.card {
+  background: var(--c-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.field > label {
+  font-size: var(--fs-sm);
+  line-height: 18px;
+  color: var(--c-text-muted);
+}
+
+.field__hint {
+  font-size: var(--fs-sm);
+  line-height: 18px;
+  color: var(--c-text-muted);
+}
+
+.field__reset {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  font-weight: var(--fw-bold);
+  color: var(--c-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.input {
+  width: 100%;
+  height: var(--tap);
+  border: 1px solid var(--c-input-border);
+  border-radius: var(--radius-md);
+  padding: 0 14px;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-medium);
+  background: var(--c-surface);
+}
+
+.input::placeholder {
+  color: var(--c-text-muted);
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 1px;
+}
+
+/* Поле, которое ждёт значения (цена продукта не указана) */
+.input--warn {
+  border-color: var(--c-almost-line);
+  background: var(--c-almost-bg);
+}
+
+/*
+ * Текст, который можно редактировать (названия изделия и этапа):
+ * выглядит как заголовок, но с подчёркиванием-«полем» — видно и без hover.
+ */
+.editable {
+  border: 1px solid transparent;
+  border-bottom-color: var(--c-input-border);
+  background: transparent;
+}
+
+.editable:focus-visible {
+  outline: 2px solid var(--c-accent);
+  background: var(--c-surface);
+}
+
+.btn-link {
+  height: var(--tap);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 0;
+  font-weight: var(--fw-bold);
+  color: var(--c-accent);
+  cursor: pointer;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--tap);
+  padding: 0 18px;
+  border: 1px solid var(--c-input-border);
+  border-radius: var(--radius-md);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:active {
+  background: var(--c-surface-sunk);
+}
+
+.btn-primary {
+  border-color: var(--c-accent);
+  background: var(--c-accent);
+  color: #fff;
+}
+
+.btn-primary:active {
+  background: var(--c-accent-hover);
+}
+
+.btn-danger {
+  border-color: var(--c-loss);
+  background: var(--c-loss);
+  color: #fff;
+}
+
+.btn-danger-link {
+  height: var(--tap);
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-weight: var(--fw-bold);
+  color: var(--c-loss);
+  cursor: pointer;
+}
+
+/*
+ * Кнопка-иконка: видимая часть маленькая, зона нажатия — полноценная.
+ * Корзина — удалить насовсем (этап, продукт), крестик — убрать строку из этапа.
+ */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--c-text-muted);
+  cursor: pointer;
+}
+
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.icon-btn:active {
+  background: var(--c-surface-sunk);
+}
+
+.icon-btn:focus-visible {
+  outline: 2px solid var(--c-accent);
+}
+
+@media (hover: hover) {
+  .btn:hover {
+    border-color: var(--c-dashed);
+  }
+
+  .btn-primary:hover {
+    border-color: var(--c-accent-hover);
+    background: var(--c-accent-hover);
+  }
+
+  .editable:hover {
+    border-color: var(--c-input-border);
+  }
+
+  .icon-btn:hover {
+    background: var(--c-surface-sunk);
+    color: var(--c-text);
+  }
+
+  .icon-btn--danger:hover {
+    background: var(--c-loss-bg);
+    color: var(--c-loss);
+  }
+}
+
+.muted {
+  color: var(--c-text-muted);
+}
+
+/* ---------- Страницы ---------- */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.page__title {
+  font-size: var(--fs-2xl);
+  line-height: 30px;
+}
+
+.empty {
+  align-items: flex-start;
+  max-width: 480px;
+}
+
+@media (min-width: 700px) {
+  .page__title {
+    font-size: var(--fs-3xl);
+    line-height: 36px;
+  }
+}

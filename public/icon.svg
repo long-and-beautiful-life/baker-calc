@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Временная иконка: буханка на фоне цвета приложения. Замените на финальную. -->
+  <rect width="512" height="512" rx="112" fill="#FBF1E4"/>
+  <path d="M96 300c0-88 72-148 160-148s160 60 160 148v40c0 22-18 40-40 40H136c-22 0-40-18-40-40z" fill="#A8421A"/>
+  <path d="M176 220l24 56M248 204l16 64M320 220l-16 56" stroke="#FCE8CC" stroke-width="18" stroke-linecap="round"/>
+</svg>

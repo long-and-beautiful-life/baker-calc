@@ -1,0 +1,67 @@
+/* Дизайн-токены «Моя пекарня» */
+:root {
+  --c-bg: #fbf1e4;
+  --c-surface: #ffffff;
+  --c-surface-sunk: #fdf7ef;
+  --c-text: #3b2618;
+  --c-text-muted: #7a5c48;
+  --c-text-soft: #5a3d2a;
+  /*
+   * Акцент — то, что двигает работу вперёд: добавить, выбрать, сохранить, ±.
+   * Удаление — приглушённое, краснеет при наведении: его не ищут глазами.
+   */
+  --c-accent: #a8421a;
+  --c-accent-hover: #8a3413;
+  --c-accent-soft: #fce8cc;
+  --c-border: #f0dfc9;
+  --c-row-border: #f1e4d3;
+  --c-input-border: #ddc5a8;
+  --c-dashed: #c9a27e;
+
+  --c-dark: #3b2618;
+  --c-dark-text: #f3dcc0;
+  --c-dark-divider: #5c4332;
+
+  /* Вердикты. Убыток — красный, а не рыжий: иначе он выглядит как фирменный цвет */
+  --c-good-bg: #e6f0d5;
+  --c-good-line: #9fbf7a;
+  --c-good: #3d6b1f;
+  --c-almost-bg: #fbefd2;
+  --c-almost-line: #d9b45c;
+  --c-almost: #6b4a00;
+  --c-loss-bg: #fde4e1;
+  --c-loss-line: #e08a80;
+  --c-loss: #b3261e;
+  --c-unset-bg: #f3ebe1;
+  --c-unset: #5a3d2a;
+
+  /* Радиусы: 4 ступени */
+  --radius-xs: 8px; /* чипы, мелкие метки */
+  --radius-sm: 12px; /* поля в строках, ячейки */
+  --radius-md: 16px; /* поля, кнопки */
+  --radius-lg: 20px; /* карточки */
+
+  /*
+   * Кегль: 7 ступеней, других размеров в CSS нет.
+   * Поля ввода — не меньше --fs-lg (17 ≥ 16): иначе iOS зумит страницу при фокусе.
+   */
+  --fs-xs: 12px; /* метки, чипы, подписи вкладок */
+  --fs-sm: 13px; /* подписи полей, подсказки */
+  --fs-md: 15px; /* основной текст */
+  --fs-lg: 17px; /* поля ввода, заголовки карточек */
+  --fs-xl: 20px; /* итоги, подзаголовки */
+  --fs-2xl: 24px; /* заголовок страницы (телефон) */
+  --fs-3xl: 30px; /* заголовок страницы (планшет), ваша цена */
+
+  /* Насыщенность: обычный текст 400, данные и подписи 600, заголовки и итоги 800 */
+  --fw-medium: 600;
+  --fw-bold: 700;
+  --fw-heavy: 800;
+
+  --shadow-card: 0 2px 10px rgba(122, 72, 30, 0.08);
+  --shadow-float: 0 6px 20px rgba(59, 38, 24, 0.25);
+  --tap: 48px;
+  --tabbar-h: 60px;
+
+  --font: 'Nunito Variable', Nunito, system-ui, sans-serif;
+}

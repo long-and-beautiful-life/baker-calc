@@ -1,0 +1,1335 @@
+/*
+ * Mobile-first.
+ *   базовые стили   — телефон
+ *   ≥700px          — планшет: боковое меню, просторнее
+ *   ≥1100px         — две колонки: рецепт | расчёт; рецепт не шире 680px —
+ *                     иначе между названием и граммами полэкрана пустоты
+ *   ≥1800px         — этапы плиткой слева направо (от двух плиток в ряд)
+ */
+
+.recipe {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: -4px 0 -8px -6px;
+  height: 40px;
+  font-weight: var(--fw-bold);
+  color: var(--c-accent);
+  text-decoration: none;
+  align-self: flex-start;
+}
+
+.back-link svg {
+  width: 22px;
+  height: 22px;
+}
+
+.recipe__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name actions'
+    'meta actions';
+  column-gap: 32px;
+  row-gap: 2px;
+  align-items: start;
+}
+
+.recipe__name {
+  grid-area: name;
+}
+
+.recipe__meta {
+  grid-area: meta;
+}
+
+/*
+ * Название — тихое поле (textarea: длинное имя переносится, а не обрезается).
+ * В покое это просто заголовок; при наведении — лёгкая подложка, в фокусе — поле.
+ */
+.recipe__name {
+  display: block;
+  /* border-box: высота из scrollHeight уже включает padding — иначе снизу двойной отступ */
+  box-sizing: border-box;
+  width: calc(100% + 20px);
+  margin: 0 0 0 -10px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--c-text);
+  resize: none;
+  overflow: hidden;
+  font: inherit;
+  font-size: var(--fs-2xl);
+  line-height: 30px;
+  font-weight: var(--fw-heavy);
+  letter-spacing: -0.2px;
+  transition: background-color 0.15s;
+}
+
+.recipe__name::placeholder {
+  color: var(--c-text-muted);
+}
+
+.recipe__name:focus {
+  outline: none;
+  background: var(--c-surface);
+  box-shadow: 0 0 0 2px var(--c-accent-soft);
+}
+
+@media (hover: hover) {
+  .recipe__name:hover:not(:focus) {
+    background: var(--c-surface-sunk);
+    cursor: text;
+  }
+}
+
+.recipe__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.recipe__stages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#cost {
+  /* при прокрутке к расчёту не прятать заголовок под краем экрана */
+  scroll-margin-top: 12px;
+}
+
+.recipe__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 28px;
+}
+
+.recipe__actions--top {
+  display: none;
+  grid-area: actions;
+  flex-wrap: nowrap;
+  /* по центру первой строки названия */
+  margin-top: -3px;
+}
+
+.recipe__actions .btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recipe__actions svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Этап ---------- */
+
+/*
+ * Чтение — текст рецепта:              Правка (✎) — весь этап сразу:
+ *   Опара                         ✎      ( Опара                        )
+ *   665 г · 23,28 ₽                      665 г · 23,28 ₽
+ *   Закваска ржаная 3,33 ₽       95 г    Закваска ржаная 3,33 ₽  ( 95) г  ×
+ *   Вода 0 ₽                    285 г    + Ингредиент
+ *                                        ˄ ˅ | 🗑                 [Готово]
+ * Правый край — на том же отступе, что и левый: карандаш и числа встают в линию.
+ * Рубли — тихо, сразу за названием: справа только количество, его и ищут глазами.
+ * Поля правки — мягкая подложка без рамок (как граммы), открытый этап обведён акцентом.
+ */
+
+.stage {
+  --stage-pad: 14px;
+  padding: 10px var(--stage-pad) 12px;
+}
+
+.stage--editing {
+  box-shadow:
+    0 0 0 2px var(--c-accent-soft),
+    var(--shadow-card);
+}
+
+.stage__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'title edit'
+    'total edit';
+  column-gap: 8px;
+  align-items: center;
+}
+
+.stage__title,
+.stage__name-input {
+  grid-area: title;
+  min-width: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-heavy);
+}
+
+.stage__title {
+  line-height: 26px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Название в правке — та же подложка, что у граммов; текст стоит там же, где заголовок */
+.stage__name-input {
+  grid-column: 1 / -1;
+  height: 44px;
+  margin-top: 6px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--c-bg);
+}
+
+.stage__name-input:focus-visible {
+  outline: 2px solid var(--c-accent);
+  background: #fff;
+}
+
+/* Итог этапа — информация, не действие: приглушённый, под названием */
+.stage__total {
+  grid-area: total;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--c-text-muted);
+  white-space: nowrap;
+}
+
+.stage--editing .stage__total {
+  padding-top: 6px;
+}
+
+.stage--editing {
+  padding-top: 14px;
+}
+
+/* Карандаш — иконкой на правом крае, как числа под ним */
+.stage .stage__edit {
+  grid-area: edit;
+  align-self: start;
+  margin: -8px -12px 0 0;
+  color: var(--c-dashed);
+}
+
+.stage__items {
+  margin-top: 8px;
+}
+
+.stage--editing .stage__items {
+  margin-top: 6px;
+}
+
+.stage__item > .picker {
+  padding-top: 0;
+}
+
+/* Строка: название и рубли | количество с единицей | × (в правке) */
+.stage__row {
+  min-height: 34px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
+  align-items: center;
+}
+
+.stage--editing .stage__row {
+  min-height: 44px;
+  grid-template-columns: minmax(0, 1fr) auto 28px;
+  column-gap: 6px;
+}
+
+.stage__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 2px;
+  min-width: 0;
+  padding: 4px 0;
+  font-size: var(--fs-md);
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.stage__cost {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+  white-space: nowrap;
+}
+
+.chip {
+  align-self: center;
+  font-size: var(--fs-xs);
+  line-height: 18px;
+  font-weight: var(--fw-bold);
+  color: var(--c-text-soft);
+  background: var(--c-accent-soft);
+  border-radius: var(--radius-xs);
+  padding: 0 6px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+/* «нет цены» — ведёт к продуктам, где её вписать */
+.chip--warn {
+  color: var(--c-almost);
+  background: var(--c-almost-bg);
+  box-shadow: inset 0 0 0 1px var(--c-almost-line);
+}
+
+.chip--btn {
+  border: 0;
+  color: var(--c-accent);
+  cursor: pointer;
+}
+
+/* Чтение: «285 г» прижато к правому отступу карточки */
+.stage__amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.stage__qty {
+  font-weight: var(--fw-bold);
+}
+
+.stage__qty--zero {
+  font-size: var(--fs-sm);
+  color: var(--c-almost);
+}
+
+.stage__unit {
+  color: var(--c-text-muted);
+}
+
+/* Правка: единица — своим столбиком, чтобы «г», «мл», «шт» не сдвигали поля */
+.stage--editing .stage__amount {
+  align-items: center;
+}
+
+.stage--editing .stage__unit {
+  width: 18px;
+}
+
+/* у строки «целиком» поля нет — число встаёт по числам в полях */
+.stage--editing .stage__qty {
+  padding-right: 9px;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-medium);
+}
+
+/* Тихое поле: мягкая подложка вместо рамки — сетки из рамок нет */
+.stage__grams {
+  width: 64px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 0 9px;
+  background: var(--c-bg);
+  text-align: right;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-medium);
+}
+
+.stage__grams::placeholder {
+  color: var(--c-almost);
+  opacity: 0.6;
+}
+
+/* Добавили и не вписали — поле ждёт числа */
+.stage__row--zero .stage__grams {
+  background: var(--c-almost-bg);
+  box-shadow: inset 0 0 0 1px var(--c-almost-line);
+}
+
+.stage__grams:focus-visible {
+  outline: 2px solid var(--c-accent);
+  background: #fff;
+  box-shadow: none;
+}
+
+/* Крестик — тихий: удаление строки редкое, у него есть «Отменить» */
+.stage .stage__remove {
+  width: 28px;
+  height: 36px;
+  margin-right: -4px;
+  color: var(--c-dashed);
+}
+
+.stage__remove svg {
+  width: 16px;
+  height: 16px;
+}
+
+.stage__empty {
+  padding: 4px 0;
+}
+
+/* «+ Ингредиент» — строкой списка, без разделителя */
+.stage--editing .stage__add .btn-link {
+  height: 44px;
+}
+
+.stage__hint {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--c-almost-bg);
+  color: var(--c-almost);
+  font-size: var(--fs-sm);
+  line-height: 19px;
+  font-weight: var(--fw-medium);
+}
+
+.stage__hint svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Нижняя панель правки: порядок и удаление — тихими иконками слева, «Готово» справа */
+.stage__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  /* иконки — с запасом под касание, сами значки встают по левому краю текста */
+  margin: 6px 0 -4px -10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--c-row-border);
+}
+
+.stage__tools {
+  display: flex;
+  align-items: center;
+}
+
+.stage__tools .icon-btn {
+  width: 40px;
+  height: 40px;
+}
+
+.stage__tools .icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+  background: none;
+}
+
+.stage__tools-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--c-row-border);
+}
+
+.btn.stage__done {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+}
+
+/* «Не входит в следующие этапы» — та же подсказка, с двумя ответами */
+.stage__notice {
+  margin-top: 12px;
+}
+
+.stage__notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  margin-top: 6px;
+}
+
+.stage__notice .btn-link {
+  height: 32px;
+  font-size: var(--fs-sm);
+}
+
+.stage__notice .stage__notice-dismiss {
+  color: var(--c-almost);
+  font-weight: var(--fw-medium);
+}
+
+.missing {
+  color: var(--c-loss);
+  font-style: italic;
+}
+
+.stage__add .btn-link {
+  width: 100%;
+}
+
+.stage .picker {
+  padding-right: 0;
+}
+
+.picker__used {
+  margin-left: auto;
+  font-size: var(--fs-xs);
+}
+
+/* ---------- Выбор ингредиента ---------- */
+
+.picker {
+  padding: 8px 8px 10px 0;
+}
+
+.picker__input {
+  font-weight: 400;
+}
+
+.picker__list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 4px;
+  max-height: 264px;
+  overflow-y: auto;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  background: var(--c-surface);
+}
+
+.picker__option {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.picker__option[aria-selected='true'] {
+  background: var(--c-accent-soft);
+}
+
+.picker__create {
+  font-weight: var(--fw-bold);
+  color: var(--c-accent);
+}
+
+.picker__empty {
+  padding: 10px;
+}
+
+/* «Добавить» — пунктир; пунктир значит только это */
+.add-stage {
+  height: 52px;
+  border: 1.5px dashed var(--c-dashed);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  font-weight: var(--fw-bold);
+  color: var(--c-accent);
+  cursor: pointer;
+}
+
+.add-stage:active {
+  background: var(--c-surface-sunk);
+}
+
+@media (hover: hover) {
+  .picker__option:hover {
+    background: var(--c-accent-soft);
+  }
+
+  .add-stage:hover {
+    background: var(--c-surface-sunk);
+  }
+}
+
+/* ---------- Расчёт и цена: сначала из чего складывается, потом что решили ---------- */
+
+.cost {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/*
+ * «Расчёт» — акцентная тёмная карточка, одного вида с закреплённой плашкой:
+ * плашка — её свёрнутая версия, по нажатию приводит сюда же.
+ *
+ * Чтение — цепочка сверху вниз:        Правка (✎) — параметры полями:
+ *   Расчёт                        ✎      Расчёт
+ *   Продукты              61,92 ₽        Штук с замеса        (  2) шт
+ *   Работа, 40 мин × 300 ₽/ч 200 ₽       Работа               ( 40) мин
+ *   Расходы на замес      50,00 ₽        Расходы на замес     ( 50) ₽
+ *   Себестоимость замеса 311,92 ₽        Наценка              ( 20) %
+ *   Себестоимость 1 шт ÷ 2 шт 155,96     Себестоимость 1 шт   155,96 ₽
+ *   Наценка 20 %         +31,19 ₽        Расчётная цена 1 шт  187,15 ₽
+ *   Расчётная цена 1 шт  187,15 ₽                             [Готово]
+ */
+.cost__calc {
+  --calc-pad: 14px;
+  padding: 10px var(--calc-pad) 14px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  background: var(--c-dark);
+  color: #fff;
+  box-shadow: var(--shadow-card);
+}
+
+.cost__calc--editing {
+  box-shadow:
+    0 0 0 3px var(--c-accent-soft),
+    var(--shadow-card);
+}
+
+.cost__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+}
+
+.cost__title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  line-height: 26px;
+  font-weight: var(--fw-heavy);
+}
+
+/* Карандаш — на правом крае, значок в линию с числами под ним */
+.cost__calc .cost__edit {
+  margin: -4px -12px -4px 0;
+  color: var(--c-dark-text);
+}
+
+.cost__calc .icon-btn:hover,
+.cost__calc .icon-btn:active {
+  background: var(--c-dark-divider);
+}
+
+.cost__warning {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--c-almost-bg);
+  color: var(--c-almost);
+  font-size: var(--fs-sm);
+  line-height: 19px;
+  font-weight: var(--fw-medium);
+}
+
+.cost__warning svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.cost__warning p {
+  margin: 0;
+}
+
+.cost__warning a {
+  color: inherit;
+}
+
+.cost__row {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fs-md);
+  color: var(--c-dark-text);
+}
+
+.cost__row > :first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  min-width: 0;
+}
+
+.cost__row > :last-child {
+  white-space: nowrap;
+}
+
+/* Ссылки и «сбросить» на тёмном — светлые: фирменный рыжий здесь не читается */
+.cost__calc a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cost__row--strong {
+  min-height: 44px;
+  border-top: 1px solid var(--c-dark-divider);
+  font-weight: var(--fw-bold);
+  color: #fff;
+}
+
+/* «÷ 12 шт» — как из замеса получилась штука */
+.cost__note {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--c-dark-text);
+  white-space: nowrap;
+}
+
+/* «своя» — значение задано в изделии, а не взято из настроек */
+.chip.cost__own {
+  background: var(--c-dark-divider);
+  color: var(--c-dark-text);
+}
+
+/* Главное число карточки — расчётная цена */
+/* Отступы над и под текстом у строк с разделителем одинаковые: текст по центру строки */
+.cost__total {
+  min-height: 52px;
+  border-top: 1px solid var(--c-dark-divider);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: var(--fw-bold);
+}
+
+.cost__total strong {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-heavy);
+  white-space: nowrap;
+}
+
+/* Правка: подпись | поле | единица своим столбиком — поля стоят в линию */
+.cost__fields {
+  padding-bottom: 6px;
+}
+
+.cost__field {
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 28px;
+  column-gap: 6px;
+  align-items: center;
+}
+
+.cost__field-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--fs-md);
+  line-height: 20px;
+}
+
+/* Вторая строка подписи — тихая справка, а не действие */
+.cost__field-hint {
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  color: var(--c-dark-text);
+  opacity: 0.75;
+}
+
+.cost__field-reset {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--fw-bold);
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* Своё значение — справка ярче: тут есть что вернуть */
+.cost__field-hint:has(.cost__field-reset) {
+  opacity: 1;
+}
+
+.cost__input {
+  width: 76px;
+  height: 38px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 0 9px;
+  background: var(--c-bg);
+  color: var(--c-text);
+  text-align: right;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-medium);
+}
+
+.cost__input::placeholder {
+  color: var(--c-text-muted);
+  font-weight: 400;
+}
+
+.cost__input:focus-visible {
+  outline: 2px solid var(--c-accent-soft);
+  outline-offset: 1px;
+  background: #fff;
+}
+
+.cost__unit {
+  color: var(--c-dark-text);
+}
+
+.cost__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+/*
+ * Карточка цены — ваше решение и что из него выходит.
+ * Цвет вердикта живёт только в плашке вердикта: рамка карточки и поле — в цветах темы.
+ * Кегли — три ступени: цена (3xl), заголовки (lg), всё остальное (md).
+ * Состав и высота строк не зависят от цены: меняешь её — ничего не прыгает.
+ */
+.cost__price {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cost__price-label {
+  font-size: var(--fs-lg);
+  line-height: 22px;
+  font-weight: var(--fw-heavy);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 56px;
+  gap: 8px;
+}
+
+.stepper button {
+  height: 56px;
+  border: 1px solid var(--c-input-border);
+  border-radius: var(--radius-md);
+  background: var(--c-surface);
+  color: var(--c-accent);
+  font-size: var(--fs-3xl);
+  line-height: 1;
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  touch-action: manipulation; /* без задержки/зума на двойной тап */
+}
+
+.stepper button:active {
+  background: var(--c-accent-soft);
+}
+
+.stepper__input {
+  width: 100%;
+  height: 56px;
+  border: 1px solid var(--c-input-border);
+  border-radius: var(--radius-md);
+  padding: 0 12px;
+  text-align: center;
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-heavy);
+  background: var(--c-surface-sunk);
+}
+
+.stepper__input:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+  background: var(--c-surface);
+}
+
+/* Подсказка-действие: мягкая заливка (пунктир — только для «добавить») */
+.btn.cost__suggest {
+  width: 100%;
+  border-color: var(--c-accent-soft);
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+  white-space: nowrap;
+}
+
+/* Цена уже расчётная — кнопка на месте, но тихая: держит строку и не зовёт нажать */
+.btn.cost__suggest:disabled {
+  border-color: var(--c-border);
+  background: var(--c-surface-sunk);
+  color: var(--c-text-muted);
+  cursor: default;
+}
+
+.verdict {
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-md);
+  line-height: 20px;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+/* Одна строка всегда: длинное пояснение на узком экране обрезается, а не толкает прибыль вниз */
+.verdict__title,
+.verdict__text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* «Указать, сколько штук» — действие прямо в вердикте */
+.verdict .verdict__action {
+  height: 36px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.verdict__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-lg);
+  line-height: 22px;
+  font-weight: var(--fw-heavy);
+}
+
+/* Значок дублирует цвет — вердикт читается и без различения цветов */
+.verdict__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--c-surface);
+  font-size: var(--fs-md);
+  line-height: 1;
+  transition: background-color 0.15s;
+}
+
+.verdict--good .verdict__icon {
+  background: var(--c-good);
+}
+.verdict--almost .verdict__icon {
+  background: var(--c-almost);
+}
+.verdict--loss .verdict__icon {
+  background: var(--c-loss);
+}
+.verdict--unset .verdict__icon {
+  background: var(--c-unset);
+}
+
+.verdict--good {
+  background: var(--c-good-bg);
+  color: var(--c-good);
+}
+.verdict--almost {
+  background: var(--c-almost-bg);
+  color: var(--c-almost);
+}
+.verdict--loss {
+  background: var(--c-loss-bg);
+  color: var(--c-loss);
+}
+.verdict--unset {
+  background: var(--c-unset-bg);
+  color: var(--c-unset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict,
+  .verdict__icon {
+    transition: none;
+  }
+}
+
+/* Строки — как в «Расчёте»: подпись слева, сумма справа, один кегль */
+.cost__profit {
+  display: flex;
+  flex-direction: column;
+}
+
+.cost__profit-row {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fs-md);
+  color: var(--c-text-soft);
+  white-space: nowrap;
+}
+
+.cost__profit-row span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cost__profit-row strong {
+  font-weight: var(--fw-bold);
+  color: var(--c-text);
+}
+
+.cost__profit-row--main strong {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-heavy);
+}
+
+/* ---------- Закреплённый итог (телефон, узкий планшет) ---------- */
+
+/*
+ * Плашка висит поверх страницы (fixed), места в вёрстке не занимает — высота страницы та же.
+ * Показался расчёт — уезжает вниз за край экрана, как будто «садится» в него;
+ * ушёл — выезжает обратно. Уезжает чуть быстрее, чем выезжает: не мешает смотреть.
+ */
+.summary-bar {
+  --bar-offset: calc(var(--bottom-ui) + 8px);
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: var(--bar-offset);
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 24px;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 6px 6px 12px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--c-dark);
+  color: #fff;
+  text-align: left;
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1),
+    opacity 0.2s ease-out,
+    visibility 0s;
+}
+
+.summary-bar[data-hidden] {
+  opacity: 0;
+  /* целиком за нижний край, вместе с отступом и вырезом iPhone */
+  transform: translateY(calc(100% + var(--bar-offset) + 8px));
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 0.26s cubic-bezier(0.4, 0, 0.9, 0.6),
+    opacity 0.2s ease-in 0.06s,
+    visibility 0s linear 0.26s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summary-bar,
+  .summary-bar[data-hidden] {
+    transform: none;
+    transition:
+      opacity 0.2s,
+      visibility 0s linear 0.2s;
+  }
+}
+
+.summary-bar__cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.summary-bar__label {
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  color: var(--c-dark-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.summary-bar__warn {
+  color: var(--c-almost-line);
+  font-weight: var(--fw-heavy);
+}
+
+.summary-bar strong {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-lg);
+  line-height: 22px;
+  font-weight: var(--fw-heavy);
+  white-space: nowrap;
+}
+
+.summary-bar__icon {
+  font-size: var(--fs-sm);
+}
+
+/* «Ваша цена» подсвечивается цветом вердикта. Внутренний радиус = внешний − отступ */
+.summary-bar__price {
+  padding: 4px 10px;
+  border-radius: calc(var(--radius-lg) - 6px);
+}
+.summary-bar--good .summary-bar__price {
+  background: var(--c-good-bg);
+  color: var(--c-good);
+}
+.summary-bar--almost .summary-bar__price {
+  background: var(--c-almost-bg);
+  color: var(--c-almost);
+}
+.summary-bar--loss .summary-bar__price {
+  background: var(--c-loss-bg);
+  color: var(--c-loss);
+}
+.summary-bar--unset .summary-bar__price {
+  background: var(--c-dark-divider);
+}
+.summary-bar__price .summary-bar__label {
+  color: inherit;
+}
+
+.summary-bar__more {
+  display: grid;
+  place-items: center;
+  color: var(--c-dark-text);
+}
+
+.summary-bar__more svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- Список изделий (телефон) ---------- */
+
+.recipe-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recipe-list:empty {
+  display: none;
+}
+
+.recipe-list__item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  color: inherit;
+  text-decoration: none;
+  font-size: var(--fs-md);
+  font-weight: 400;
+}
+
+.recipe-list__name {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-heavy);
+}
+
+.recipe-list__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.recipe-list__warn {
+  color: var(--c-almost);
+  font-weight: var(--fw-medium);
+}
+
+.price-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: var(--radius-xs);
+  font-weight: var(--fw-heavy);
+  white-space: nowrap;
+}
+.price-pill > [aria-hidden] {
+  font-size: var(--fs-xs);
+}
+.price-pill--compact {
+  padding: 0 8px;
+  font-size: var(--fs-sm);
+  line-height: 20px;
+}
+.price-pill--good {
+  background: var(--c-good-bg);
+  color: var(--c-good);
+}
+.price-pill--almost {
+  background: var(--c-almost-bg);
+  color: var(--c-almost);
+}
+.price-pill--loss {
+  background: var(--c-loss-bg);
+  color: var(--c-loss);
+}
+.price-pill--unset {
+  background: var(--c-unset-bg);
+  color: var(--c-unset);
+  font-weight: var(--fw-medium);
+}
+
+/* ---------- Планшет ---------- */
+
+@media (min-width: 700px) {
+  .recipe {
+    gap: 20px;
+  }
+
+  .back-link {
+    display: none;
+  }
+
+  .recipe__name {
+    font-size: var(--fs-3xl);
+    line-height: 36px;
+  }
+
+  .stage {
+    --stage-pad: 20px;
+  }
+
+  .stage__name-input,
+  .stage__title {
+    font-size: var(--fs-xl);
+  }
+
+  .chip {
+    padding: 1px 8px;
+  }
+
+  .stage__grams {
+    width: 72px;
+  }
+
+  .cost__price {
+    padding: 16px;
+  }
+
+  .cost__calc {
+    --calc-pad: 16px;
+    padding-bottom: 16px;
+  }
+
+  /* по центру области страницы, а не всего окна: слева меню шириной 240px */
+  .summary-bar {
+    --bar-offset: max(16px, env(safe-area-inset-bottom));
+    left: calc(240px + 28px);
+    right: 28px;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+}
+
+/* ---------- Широкий экран: две колонки, расчёт всегда виден ---------- */
+
+@media (min-width: 1100px) {
+  .recipe__grid {
+    grid-template-columns: minmax(0, 680px) minmax(360px, 420px);
+    gap: 24px;
+  }
+
+  #cost {
+    position: sticky;
+    top: 28px;
+  }
+
+  /* действия с изделием — в шапке справа: название сжимается и переносится, под кнопки не заезжает */
+  .recipe__actions--top {
+    display: flex;
+  }
+
+  .recipe__actions--bottom {
+    display: none;
+  }
+
+  .summary-bar {
+    display: none;
+  }
+}
+
+/* ---------- Очень широкий экран: этапы плиткой, расчёт шире ---------- */
+
+@media (min-width: 1800px) {
+  .recipe__grid {
+    grid-template-columns: minmax(0, 1fr) clamp(420px, 24vw, 480px);
+  }
+
+  /*
+   * Этапы идут слева направо: Опара → Тесто → …
+   * Число плиток считается по минимуму (460px); с 1800px их влезает две —
+   * узкие строки, без пустоты между названием и граммами.
+   */
+  .recipe__stages {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+    align-items: start;
+  }
+}
+
+/* ---------- Подтверждение удаления ---------- */
+
+.confirm {
+  width: min(400px, calc(100% - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg, 16px);
+  background: var(--c-surface);
+  color: var(--c-text);
+  box-shadow: 0 12px 40px rgb(59 38 24 / 0.25);
+}
+
+.confirm::backdrop {
+  background: rgb(59 38 24 / 0.35);
+}
+
+.confirm__body {
+  padding: 20px;
+}
+
+.confirm__title {
+  margin: 0;
+  font-size: var(--fs-lg, 18px);
+  line-height: 24px;
+}
+
+.confirm__text {
+  margin: 8px 0 0;
+  color: var(--c-text-muted);
+}
+
+.confirm__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
