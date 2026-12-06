@@ -2,10 +2,11 @@ import { NavLink, Outlet, useNavigate } from 'react-router'
 import { addRecipe, useProducts, useRecipes, useSettings } from '../db/repo'
 import { PricePill } from '../features/recipes/PricePill'
 import { recipeStatus } from '../features/recipes/verdict'
-import { IconLogo, IconProducts, IconRecipes, IconSliders } from '../ui/icons'
+import { IconProducts, IconRecipes, IconSliders } from '../ui/icons'
 import { useBackupStatus } from '../ui/useBackupStatus'
 import { UndoToast } from './UndoToast'
 import { UpdateToast } from './UpdateToast'
+import logo from './logo.png'
 import './layout.css'
 
 /**
@@ -34,9 +35,8 @@ export function Layout() {
     <div className="app">
       <nav className="sidebar" aria-label="Разделы">
         <div className="sidebar__title">
-          <span className="sidebar__logo">
-            <IconLogo />
-          </span>
+          {/* та же буханка, что на значке приложения (уменьшенная public/icon.png) */}
+          <img className="sidebar__logo" src={logo} alt="" width={34} height={34} />
           Хлебушек
         </div>
 
