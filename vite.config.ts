@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
+import { minimal2023Preset } from '@vite-pwa/assets-generator/config'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/  ·  https://vite-pwa-org.netlify.app/
@@ -13,19 +14,29 @@ export default defineConfig({
       // Иконки и <link> в index.html генерируются из одного SVG при сборке
       pwaAssets: {
         image: 'public/icon.svg',
-        preset: 'minimal-2023',
+        // icon.svg — квадрат во всю площадь, круассан уже в безопасной зоне.
+        // Без отступов генератора, иначе iOS и maskable получают белую рамку.
+        preset: {
+          ...minimal2023Preset,
+          transparent: { ...minimal2023Preset.transparent, padding: 0 },
+          maskable: { ...minimal2023Preset.maskable, padding: 0 },
+          apple: { ...minimal2023Preset.apple, padding: 0 },
+        },
         overrideManifestIcons: true,
       },
       manifest: {
-        name: 'Моя пекарня — калькулятор себестоимости',
-        short_name: 'Моя пекарня',
+        name: 'Хлебушек — калькулятор себестоимости',
+        short_name: 'Хлебушек',
         description: 'Себестоимость и цена изделий домашней пекарни',
         lang: 'ru',
         theme_color: '#FBF1E4',
         background_color: '#FBF1E4',
         display: 'standalone',
         orientation: 'any',
+        id: '/',
         start_url: '/',
+        scope: '/',
+        categories: ['food', 'business', 'productivity'],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],

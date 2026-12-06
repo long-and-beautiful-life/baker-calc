@@ -6,15 +6,6 @@
   --bottom-ui: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
 }
 
-/* Внутри изделия на телефоне вкладок нет: назад — «‹ Изделия», место — итогу */
-.app--detail {
-  --bottom-ui: env(safe-area-inset-bottom);
-}
-
-.app--detail .tabbar {
-  display: none;
-}
-
 .main {
   padding: 16px;
   padding-top: max(16px, env(safe-area-inset-top));
@@ -87,8 +78,7 @@
 }
 
 @media (min-width: 700px) {
-  .app,
-  .app--detail {
+  .app {
     display: flex;
     --bottom-ui: env(safe-area-inset-bottom);
   }

@@ -1,17 +1,16 @@
-import { NavLink, Outlet, useMatch, useNavigate } from 'react-router'
+import { NavLink, Outlet, useNavigate } from 'react-router'
 import { addRecipe, useProducts, useRecipes, useSettings } from '../db/repo'
 import { PricePill } from '../features/recipes/PricePill'
 import { recipeStatus } from '../features/recipes/verdict'
-import { IconBasket, IconBread, IconSliders } from '../ui/icons'
+import { IconLogo, IconProducts, IconRecipes, IconSliders } from '../ui/icons'
 import { useBackupStatus } from '../ui/useBackupStatus'
 import { UndoToast } from './UndoToast'
 import { UpdateToast } from './UpdateToast'
 import './layout.css'
 
 /**
- * Телефон: нижняя панель вкладок, список изделий — отдельный экран (/recipes).
- * Внутри изделия панель вкладок скрыта: назад ведёт «‹ Изделия», а место внизу
- * нужно закреплённому итогу.
+ * Телефон: нижняя панель вкладок видна всегда, в том числе внутри изделия
+ * (закреплённый итог встаёт над ней). Список изделий — отдельный экран (/recipes).
  * Планшет (≥700px): боковое меню — сверху изделия с ценой и вердиктом
  * (видно, что в убытке, не открывая), внизу справочники.
  */
@@ -20,7 +19,6 @@ export function Layout() {
   const products = useProducts()
   const settings = useSettings()
   const navigate = useNavigate()
-  const inRecipe = useMatch('/recipes/:id') != null
   const backup = useBackupStatus()
   const remindBackup = backup.stale && (recipes?.length ?? 0) > 0
 
@@ -33,13 +31,13 @@ export function Layout() {
   )
 
   return (
-    <div className={inRecipe ? 'app app--detail' : 'app'}>
+    <div className="app">
       <nav className="sidebar" aria-label="Разделы">
         <div className="sidebar__title">
           <span className="sidebar__logo">
-            <IconBread />
+            <IconLogo />
           </span>
-          Моя пекарня
+          Хлебушек
         </div>
 
         <div className="sidebar__section">Изделия</div>
@@ -63,7 +61,7 @@ export function Layout() {
 
         <div className="sidebar__bottom">
           <NavLink to="/products" className="nav-link">
-            <IconBasket />
+            <IconProducts />
             Продукты
           </NavLink>
           <NavLink to="/settings" className="nav-link">
@@ -80,11 +78,11 @@ export function Layout() {
 
       <nav className="tabbar" aria-label="Разделы">
         <NavLink to="/products" className="tabbar__item">
-          <IconBasket />
+          <IconProducts />
           Продукты
         </NavLink>
         <NavLink to="/recipes" className="tabbar__item">
-          <IconBread />
+          <IconRecipes />
           Изделия
         </NavLink>
         <NavLink to="/settings" className="tabbar__item">
