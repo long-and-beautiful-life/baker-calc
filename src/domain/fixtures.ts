@@ -1,6 +1,6 @@
 import type { Product, Recipe, Settings } from './types'
 
-/** Данные из прототипа «Ржано-пшеничный хлеб». Используются в тестах и как демо при первом запуске. */
+/** Данные из прототипа «Ржано-пшеничный хлеб». Только для тестов; первый запуск — db/seed.ts. */
 export const demoProducts: Product[] = [
   { id: 'p-starter', name: 'Закваска ржаная', packPrice: 35, packWeight: 1000 },
   { id: 'p-water', name: 'Вода', packPrice: 0, packWeight: 1000 },

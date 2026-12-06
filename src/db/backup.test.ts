@@ -15,10 +15,11 @@ afterEach(async () => {
 })
 
 describe('backup', () => {
-  it('новая БД заполняется демо-данными', async () => {
+  it('новая БД заполняется стартовыми данными (seed.ts)', async () => {
     const d = freshDb()
     expect(await d.products.count()).toBe(5)
     expect((await d.recipes.toArray())[0].name).toBe('Ржано-пшеничный хлеб')
+    expect(await d.settings.get('app')).toMatchObject({ laborRatePerHour: 375 })
   })
 
   it('обновление базы v1 → v2: цена 0 у не-воды становится «не указана»', async () => {
@@ -40,6 +41,7 @@ describe('backup', () => {
   it('экспорт → импорт в другую БД даёт те же данные', async () => {
     const a = freshDb()
     await a.products.update('p-salt', { packPrice: 42 })
+    await a.settings.update('app', { laborRatePerHour: 500 })
     const backup = await exportBackup(a)
 
     const b = freshDb()
@@ -48,7 +50,7 @@ describe('backup', () => {
 
     expect(await b.products.get('p-salt')).toMatchObject({ packPrice: 42 })
     expect(await b.recipes.count()).toBe(1)
-    expect(await b.settings.get('app')).toMatchObject({ laborRatePerHour: 300 })
+    expect(await b.settings.get('app')).toMatchObject({ laborRatePerHour: 500 })
   })
 
   it('копия v1: продукт с ценой 0 становится «без цены», вода остаётся бесплатной', async () => {

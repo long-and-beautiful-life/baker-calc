@@ -18,4 +18,7 @@ export const router = createBrowserRouter([
       { path: '*', element: <Navigate to="/recipes" replace /> },
     ],
   },
-])
+], {
+  // '/baker-calc/' на GitHub Pages (base в vite.config.ts)
+  basename: import.meta.env.BASE_URL,
+})

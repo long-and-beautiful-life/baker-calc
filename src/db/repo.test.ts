@@ -8,7 +8,7 @@ const get = async () => (await db.recipes.get(RID))!
 
 beforeEach(async () => {
   await db.delete()
-  await db.open() // populate кладёт демо-рецепт: Опара → Тесто
+  await db.open() // populate кладёт стартовый рецепт (seed.ts): Опара → Тесто
 })
 
 describe('отмена удаления не затирает правки, сделанные после', () => {

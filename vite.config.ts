@@ -4,7 +4,10 @@ import { minimal2023Preset } from '@vite-pwa/assets-generator/config'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/  ·  https://vite-pwa-org.netlify.app/
+// GitHub Pages отдаёт сайт из подпапки: https://long-and-beautiful-life.github.io/baker-calc/
+// start_url, scope и navigateFallback плагин PWA берёт из base сам.
 export default defineConfig({
+  base: '/baker-calc/',
   plugins: [
     react(),
     VitePWA({
@@ -33,14 +36,10 @@ export default defineConfig({
         background_color: '#FBF1E4',
         display: 'standalone',
         orientation: 'any',
-        id: '/',
-        start_url: '/',
-        scope: '/',
         categories: ['food', 'business', 'productivity'],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
-        navigateFallback: '/index.html',
       },
       devOptions: {
         // Включите, чтобы проверить SW в `npm run dev`

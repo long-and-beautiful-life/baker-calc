@@ -11,7 +11,7 @@ npm test           # vitest: расчёты и резервные копии
 npm run typecheck
 npm run lint       # oxlint
 npm run build      # сборка + service worker + иконки из public/icon.svg
-npm run preview    # проверить собранное PWA (офлайн, установка)
+npm run preview    # проверить собранное PWA (офлайн, установка): http://localhost:4173/baker-calc/
 ```
 
 ## Стек
@@ -92,3 +92,9 @@ src/
 - Экспорт копии через Web Share API на iPad
 - Свой визуальный характер: сейчас палитра и формы — нейтральная «уютная пекарня»
 - E2E-тесты (Playwright)
+
+## Выкладка
+
+GitHub Pages: https://long-and-beautiful-life.github.io/baker-calc/ — собирается и выкладывается `.github/workflows/deploy.yml` при каждом push в `main` (перед сборкой гоняются линтер и тесты). Сайт живёт в подпапке, поэтому `base: '/baker-calc/'` в `vite.config.ts` и `basename` у роутера.
+
+Данные первого запуска (рецепт и цены) — `src/db/seed.ts`. Применяются только на устройстве, где приложение ещё ни разу не открывали.

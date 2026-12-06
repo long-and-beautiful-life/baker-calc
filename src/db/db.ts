@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
-import { demoProducts, demoRecipe, demoSettings } from '../domain/fixtures'
 import type { Product, Recipe, Settings } from '../domain/types'
 import { migrateProductV1 } from './migrations'
+import { seedProducts, seedRecipe, seedSettings } from './seed'
 
 export type SettingsRow = Settings & { id: 'app' }
 
@@ -37,12 +37,12 @@ export class BakeryDB extends Dexie {
           }),
       )
 
-    // Первый запуск: кладём демо-данные из прототипа
+    // Первый запуск: мамин рецепт и цены (seed.ts)
     this.on('populate', (tx) => {
       const now = Date.now()
-      tx.table('products').bulkAdd(demoProducts)
-      tx.table('recipes').add({ ...demoRecipe, createdAt: now, updatedAt: now })
-      tx.table('settings').add({ id: 'app', ...demoSettings })
+      tx.table('products').bulkAdd(seedProducts)
+      tx.table('recipes').add({ ...seedRecipe, createdAt: now, updatedAt: now })
+      tx.table('settings').add({ id: 'app', ...seedSettings })
     })
   }
 }
