@@ -10,7 +10,7 @@ npm run dev        # дев-сервер (service worker выключен, см.
 npm test           # vitest: расчёты и резервные копии
 npm run typecheck
 npm run lint       # oxlint
-npm run build      # сборка + service worker + иконки из public/icon.svg
+npm run build      # сборка + service worker + иконки и заставки iOS из public/icon.png
 npm run preview    # проверить собранное PWA (офлайн, установка): http://localhost:4173/baker-calc/
 ```
 
