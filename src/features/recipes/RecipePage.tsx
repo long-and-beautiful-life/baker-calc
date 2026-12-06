@@ -22,7 +22,8 @@ export function RecipePage() {
   /** Только что сделанная копия: сразу даём переименовать */
   const justCloned = (useLocation().state as { cloned?: boolean } | null)?.cloned === true
   const costRef = useRef<HTMLDivElement>(null)
-  const costVisible = useInView(costRef)
+  const costSensorRef = useRef<HTMLDivElement>(null)
+  const costVisible = useInView(costSensorRef)
   /** Правка на странице одна: id этапа или EDIT_COST. Открыли другое — это закрылось */
   const [editingId, setEditingId] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -95,6 +96,8 @@ export function RecipePage() {
         </div>
 
         <div ref={costRef} id="cost">
+          {/* Датчик «расчёт на экране» — без полосы, которую закрывает нижнее меню */}
+          <div ref={costSensorRef} className="cost-sensor" aria-hidden />
           <CostPanel
             recipe={recipe}
             settings={settings}

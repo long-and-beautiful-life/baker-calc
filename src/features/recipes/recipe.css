@@ -105,8 +105,20 @@
 }
 
 #cost {
+  position: relative;
   /* при прокрутке к расчёту не прятать заголовок под краем экрана */
   scroll-margin-top: 12px;
+}
+
+/*
+ * Датчик для плашки итога (SummaryBar): блок расчёта без верхней полосы высотой
+ * с нижнее меню. Плашка прячется, только когда расчёт показался НАД меню, а не под ним.
+ * --bottom-ui уже включает вырез iPhone и равен нулю там, где нижнего меню нет.
+ */
+.cost-sensor {
+  position: absolute;
+  inset: var(--bottom-ui) 0 0;
+  pointer-events: none;
 }
 
 .recipe__actions {
