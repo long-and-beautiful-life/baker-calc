@@ -38,6 +38,19 @@ describe('backup', () => {
     expect(await v2.products.get('w')).toMatchObject({ packPrice: 0 })
   })
 
+  it('название в составе и «не указывать» сохраняются в копии', async () => {
+    const a = freshDb()
+    await a.products.update('p-salt', { labelName: 'соль поваренная', hideInLabel: true })
+    await a.recipes.update('r-rye-wheat', { label: { name: 'Своё имя', ingredients: 'мука, вода' } })
+    const backup = await exportBackup(a)
+
+    const b = freshDb()
+    await b.products.clear()
+    await importBackup(JSON.parse(JSON.stringify(backup)), b)
+    expect(await b.products.get('p-salt')).toMatchObject({ labelName: 'соль поваренная', hideInLabel: true })
+    expect((await b.recipes.get('r-rye-wheat'))?.label).toEqual({ name: 'Своё имя', ingredients: 'мука, вода' })
+  })
+
   it('экспорт → импорт в другую БД даёт те же данные', async () => {
     const a = freshDb()
     await a.products.update('p-salt', { packPrice: 42 })

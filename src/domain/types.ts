@@ -11,6 +11,10 @@ export interface Product {
   packWeight: number
   /** Нет поля — граммы (данные до версии 2) */
   unit?: Unit
+  /** «Название в составе» на этикетке. Нет/пусто — берётся `name` */
+  labelName?: string
+  /** «Не указывать в составе» (например, вода или соль, если так принято) */
+  hideInLabel?: boolean
 }
 
 /**
@@ -45,6 +49,8 @@ export interface Recipe {
   markupPercent?: number | null
   /** Цена продажи за 1 изделие, ₽ */
   salePrice: number
+  /** Ручные правки этикетки. Нет поля (или части) — название и состав собираются сами */
+  label?: { name?: string; ingredients?: string }
   createdAt: number
   updatedAt: number
 }
