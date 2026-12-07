@@ -284,7 +284,7 @@ function ProductEditor({
             checked={p.hideInLabel === true}
             onChange={(e) => updateProduct(p.id, { hideInLabel: e.target.checked || undefined })}
           />
-          Не указывать в составе (упаковка, пергамент…)
+          Не указывать в составе (скрыть упаковку, пергамент и так далее)
         </label>
       </div>
       {used && (
