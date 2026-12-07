@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { layoutLabel, wrap, type Measure } from './layout'
+import { layoutLabel, thresholdBW, wrap, type Measure } from './layout'
 
 // Фейковый измеритель: каждый символ — половина кегля
 const m: Measure = (t, px) => t.length * px * 0.5
@@ -55,5 +55,25 @@ describe('layoutLabel', () => {
     const long = Array(80).fill('мука пшеничная').join(', ')
     const l = layoutLabel({ name: 'Хлеб', ingredients: long, date: null }, m)
     expect(l.ingredients!.lines.length).toBeLessThan(wrap('Состав: ' + long + '.', 543, 27, 500, m).length)
+  })
+})
+
+describe('thresholdBW', () => {
+  it('серые пиксели становятся чисто чёрными или белыми, альфа — 255', () => {
+    const d = new Uint8ClampedArray([
+      0, 0, 0, 255, // чёрный
+      100, 100, 100, 255, // тёмно-серый → чёрный
+      200, 200, 200, 255, // светло-серый → белый
+      255, 255, 255, 255, // белый
+      0, 0, 0, 0, // прозрачный → белый (как на белой бумаге)
+    ])
+    thresholdBW(d)
+    expect([...d]).toEqual([
+      0, 0, 0, 255,
+      0, 0, 0, 255,
+      255, 255, 255, 255,
+      255, 255, 255, 255,
+      255, 255, 255, 255,
+    ])
   })
 })

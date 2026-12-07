@@ -1,6 +1,6 @@
 // Отрисовка этикетки на canvas по готовой раскладке (layout.ts). Только DOM, без расчётов размеров.
 import logoUrl from './logo-black.svg'
-import { DATE, INGREDIENTS, LABEL, LOGO, NAME, dateTop, ingredientsTop, nameTop, type LabelLayout, type Measure } from './layout'
+import { DATE, INGREDIENTS, LABEL, LOGO, NAME, dateTop, ingredientsTop, nameTop, thresholdBW, type LabelLayout, type Measure } from './layout'
 
 const FAMILY = '"Nunito Variable"'
 const font = (weight: 500 | 800, px: number) => `${weight} ${px}px ${FAMILY}`
@@ -21,7 +21,9 @@ export async function loadLabelAssets(): Promise<HTMLImageElement> {
     logo.onerror = () => reject(new Error('Не удалось загрузить логотип'))
   })
   logo.src = logoUrl
-  await Promise.all([document.fonts.load(font(500, 38)), document.fonts.load(font(800, 58)), loaded])
+  // Образец текста с кириллицей: без него грузится только латинское начертание (unicode-range)
+  const sample = 'Состав: Испечено 0123456789.'
+  await Promise.all([document.fonts.load(font(500, 38), sample), document.fonts.load(font(800, 58), sample), loaded])
   return logo
 }
 
@@ -29,7 +31,7 @@ function drawLines(ctx: CanvasRenderingContext2D, lines: string[], x: number, to
   lines.forEach((line, i) => ctx.fillText(line, x, top + i * px * lh))
 }
 
-/** Белый фон, чёрный логотип и текст */
+/** Белый фон, чёрный логотип и текст, затем порог до чистого ч/б */
 export function drawLabel(ctx: CanvasRenderingContext2D, layout: LabelLayout, logo: HTMLImageElement): void {
   ctx.fillStyle = '#fff'
   ctx.fillRect(0, 0, LABEL.wPx, LABEL.hPx)
@@ -51,4 +53,9 @@ export function drawLabel(ctx: CanvasRenderingContext2D, layout: LabelLayout, lo
     ctx.font = font(500, DATE.px)
     ctx.fillText(layout.date, DATE.x, dateTop())
   }
+
+  // Без полутонов: серые края сглаживания → чёрный или белый
+  const img = ctx.getImageData(0, 0, LABEL.wPx, LABEL.hPx)
+  thresholdBW(img.data)
+  ctx.putImageData(img, 0, 0)
 }
