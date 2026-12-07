@@ -24,4 +24,8 @@ export {
   ChevronLeft as IconBack,
   Search as IconSearch,
   TriangleAlert as IconAlert,
+  /** Этикетка изделия */
+  Tag as IconLabel,
+  /** Отправить файл в другое приложение */
+  Share as IconShare,
 } from 'lucide-react'

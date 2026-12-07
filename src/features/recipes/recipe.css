@@ -140,6 +140,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  text-decoration: none; /* «Этикетка» — ссылка, выглядит как остальные кнопки */
 }
 
 .recipe__actions svg {

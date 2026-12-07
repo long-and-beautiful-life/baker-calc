@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from './db'
-import { addIngredient, addProduct, addStage, cloneRecipe, deleteProduct, addStageRef, moveStage, removeItem, removeStage, replaceItemProduct, setItemGrams } from './repo'
+import { addIngredient, addProduct, addStage, cloneRecipe, deleteProduct, addStageRef, moveStage, removeItem, removeStage, replaceItemProduct, setItemGrams, setLabelText } from './repo'
 
 const RID = 'r-rye-wheat'
 const get = async () => (await db.recipes.get(RID))!
@@ -108,5 +108,14 @@ describe('удаление продукта', () => {
     expect(await db.products.get(id)).toBeUndefined()
     await undo!()
     expect(await db.products.get(id)).toMatchObject({ name: 'Кунжут' })
+  })
+})
+
+describe('этикетка', () => {
+  it('правка этикетки сохраняется и снимается', async () => {
+    await setLabelText(RID, 'ingredients', 'мука, вода')
+    expect((await get()).label).toEqual({ ingredients: 'мука, вода' })
+    await setLabelText(RID, 'ingredients', undefined)
+    expect((await get()).label).toBeUndefined()
   })
 })

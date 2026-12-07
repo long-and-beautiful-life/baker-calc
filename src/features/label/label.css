@@ -1,0 +1,112 @@
+/* Экран «Этикетка». Mobile-first: одна колонка; ≥700px — то же, просто просторнее */
+
+.label-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 520px;
+}
+
+/* Назад к изделию нужен и на планшете: в меню нет пункта «Этикетка» */
+.label-page .back-link {
+  display: inline-flex;
+}
+
+/* Превью в натуральных пикселях 591×354, ужато CSS; белое, пока рисунка нет */
+.label-page__preview {
+  display: block;
+  width: min(100%, 420px);
+  height: auto;
+  border: 1px solid var(--c-input-border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.label-page__warning {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--c-almost-bg);
+  color: var(--c-almost);
+  font-size: var(--fs-sm);
+  line-height: 19px;
+  font-weight: var(--fw-medium);
+}
+
+.label-page__warning svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+textarea.label-page__input {
+  height: auto;
+  padding: 10px 14px;
+  line-height: 1.35;
+  resize: vertical;
+}
+
+.label-page__date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.label-page__switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+
+.label-page__switch input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--c-accent);
+}
+
+.label-page__date-input {
+  width: auto;
+  min-width: 170px;
+}
+
+/* Отступ от нижнего меню даёт .main (--bottom-ui) — кнопка не уходит под него */
+.label-page__share {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.label-page__share .btn {
+  gap: 8px;
+  height: 56px;
+  font-size: var(--fs-lg);
+}
+
+.label-page__share .btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.label-page__share .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.label-page__share .field__hint {
+  text-align: center;
+}
+
+@media (min-width: 700px) {
+  .label-page {
+    gap: 20px;
+  }
+}

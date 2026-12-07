@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { calcRecipe, judgePrice } from '../../domain/calc'
 import { formatGrams } from '../../domain/format'
 import { addStage, cloneRecipe, COPY_SUFFIX, deleteRecipe, editRecipe, useProducts, useRecipe, useSettings } from '../../db/repo'
-import { IconBack, IconCopy } from '../../ui/icons'
+import { IconBack, IconCopy, IconLabel } from '../../ui/icons'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { CostPanel } from './CostPanel'
 import { StageCard } from './StageCard'
@@ -143,6 +143,9 @@ function RecipeActions({
 }) {
   return (
     <div className={`recipe__actions ${className}`}>
+      <Link to="label" className="btn-link">
+        <IconLabel /> Этикетка
+      </Link>
       <button type="button" className="btn-link" onClick={onClone}>
         <IconCopy /> Сделать копию
       </button>

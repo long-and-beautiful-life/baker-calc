@@ -106,6 +106,19 @@ export async function editRecipe(id: string, mutate: (r: Recipe) => void) {
   })
 }
 
+/**
+ * Ручная правка текста этикетки. `undefined` или пустая строка снимают правку —
+ * снова берётся авто-текст из рецепта; без правок поле `label` удаляется целиком.
+ */
+export const setLabelText = (recipeId: string, field: 'name' | 'ingredients', value: string | undefined) =>
+  editRecipe(recipeId, (r) => {
+    const label = { ...r.label }
+    if (value?.trim()) label[field] = value
+    else delete label[field]
+    if (label.name === undefined && label.ingredients === undefined) delete r.label
+    else r.label = label
+  })
+
 /** Имя нового этапа по умолчанию */
 export const NEW_STAGE_NAME = 'Новый этап'
 
