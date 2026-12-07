@@ -68,6 +68,7 @@
   grid-template-areas:
     'name    name'
     'price   weight'
+    'label   label'
     'usage   usage'
     'actions actions';
   column-gap: 8px;
@@ -95,6 +96,32 @@
 }
 .products__weight {
   grid-area: weight;
+}
+.products__label {
+  grid-area: label;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.products__label-caption {
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  color: var(--c-text-muted);
+}
+.products__label-hide {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  min-height: 32px;
+  cursor: pointer;
+}
+.products__label-hide input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--c-accent);
 }
 .products__price,
 .products__weight,
@@ -438,6 +465,7 @@
     grid-template-columns: minmax(200px, 1fr) 140px 150px 120px 28px;
     grid-template-areas:
       'name    price   weight  perkg   .'
+      'label   label   label   label   label'
       'usage   usage   usage   usage   usage'
       'actions actions actions actions actions';
     align-items: center;

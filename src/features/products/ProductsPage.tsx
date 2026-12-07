@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { pricePerUnit } from '../../domain/calc'
 import { formatMoney } from '../../domain/format'
 import { type Product, type Recipe, type Settings, type Unit, UNIT_LABEL, unitOf } from '../../domain/types'
+import { ingredientName } from '../../domain/label'
 import { costChanges } from '../../domain/usage'
 import { addProduct, deleteProduct, updateProduct, useProducts, useRecipes, useSettings } from '../../db/repo'
 import { IconPencil, IconSearch, IconTrash } from '../../ui/icons'
@@ -265,6 +266,27 @@ function ProductEditor({
           <span className="products__no-price">укажите цену</span>
         )}
       </span>
+      <div className="products__label">
+        <label className="products__label-caption" htmlFor={`ln-${p.id}`}>
+          Название в составе
+        </label>
+        <input
+          id={`ln-${p.id}`}
+          className="input"
+          placeholder={ingredientName({ ...p, labelName: undefined })}
+          disabled={p.hideInLabel}
+          value={p.labelName ?? ''}
+          onChange={(e) => updateProduct(p.id, { labelName: e.target.value || undefined })}
+        />
+        <label className="products__label-hide">
+          <input
+            type="checkbox"
+            checked={p.hideInLabel === true}
+            onChange={(e) => updateProduct(p.id, { hideInLabel: e.target.checked || undefined })}
+          />
+          Не указывать в составе (упаковка, пергамент…)
+        </label>
+      </div>
       {used && (
         <div className="products__usage" aria-live="polite">
           <p className="products__caption products__usage-title">
