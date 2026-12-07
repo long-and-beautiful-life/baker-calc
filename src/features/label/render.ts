@@ -35,13 +35,15 @@ function drawLines(ctx: CanvasRenderingContext2D, lines: string[], x: number, to
 export function drawLabel(ctx: CanvasRenderingContext2D, layout: LabelLayout, logo: HTMLImageElement): void {
   ctx.fillStyle = '#fff'
   ctx.fillRect(0, 0, LABEL.wPx, LABEL.hPx)
-  ctx.drawImage(logo, LOGO.x, LOGO.y, LOGO.w, LOGO.h)
+  // Шапка целиком сдвигается на headerY − верхнее поле (без даты — вниз, см. layout.ts)
+  const dy = layout.headerY - LABEL.marginPx
+  ctx.drawImage(logo, LOGO.x, LOGO.y + dy, LOGO.w, LOGO.h)
 
   ctx.fillStyle = '#000'
   ctx.textBaseline = 'top'
 
   ctx.font = font(800, layout.name.fontPx)
-  drawLines(ctx, layout.name.lines, NAME.x, nameTop(layout.name), layout.name.fontPx, NAME.lineHeight)
+  drawLines(ctx, layout.name.lines, NAME.x, nameTop(layout.name) + dy, layout.name.fontPx, NAME.lineHeight)
 
   if (layout.ingredients) {
     const { fontPx, lines, y } = layout.ingredients

@@ -9,6 +9,8 @@ export type Measure = (text: string, fontPx: number, weight: 500 | 800) => numbe
 
 export interface LabelLayout {
   name: { fontPx: number; lines: string[] }
+  /** Верх шапки (логотип + название); по умолчанию — верхнее поле, без даты шапка может сдвинуться вниз */
+  headerY: number
   /** y — верх первой строки состава */
   ingredients: { fontPx: number; lines: string[]; y: number } | null
   date: string | null
@@ -110,15 +112,21 @@ export const dateTop = (): number => LABEL.hPx - M - DATE.px
 const ingredientsBottom = (hasDate: boolean) => (hasDate ? dateTop() - DATE.gapTop : LABEL.hPx - M)
 
 /**
- * Верх состава высотой h — как flex-колонка со space-between [шапка, состав, дата]:
- * с датой — посередине между шапкой и датой (зазоры равны), без даты — у нижнего поля.
- * Минимальные отступы области (areaTop…areaBottom) не нарушаются.
+ * Вертикаль шапки и состава высотой h (как flex-колонка внутри полей):
+ * - с датой — space-between [шапка, состав, дата]: шапка у верхнего поля, состав посередине
+ *   между шапкой и датой (зазоры равны), но не ближе минимальных отступов;
+ * - без даты — space-around [шапка, состав]: свободное место F делится F/4, F/2, F/4,
+ *   шапка (логотип и название вместе) сдвигается вниз на F/4.
  */
-function ingredientsY(areaTop: number, areaBottom: number, h: number, hasDate: boolean): number {
-  const y = hasDate
-    ? (areaTop - INGREDIENTS.gapTop + dateTop() - h) / 2 // низ шапки + половина свободного места
-    : LABEL.hPx - M - h
-  return Math.min(Math.max(y, areaTop), areaBottom - h)
+function placeVertically(areaTop: number, areaBottom: number, h: number, hasDate: boolean): { headerY: number; y: number } {
+  const headerBottom = areaTop - INGREDIENTS.gapTop
+  if (hasDate) {
+    const y = (headerBottom + dateTop() - h) / 2 // низ шапки + половина свободного места
+    return { headerY: M, y: Math.min(Math.max(y, areaTop), areaBottom - h) }
+  }
+  const free = LABEL.hPx - 2 * M - (headerBottom - M) - h
+  if (free <= 0) return { headerY: M, y: areaTop }
+  return { headerY: M + free / 4, y: headerBottom + free / 4 + free / 2 }
 }
 
 /** Сколько строк кегля px помещается в высоту h */
@@ -156,6 +164,7 @@ export function layoutLabel(
   // Состав: первый кегль сверху, при котором все строки помещаются в область
   // между шапкой и датой (или нижним полем) с минимальными отступами
   let ingredients: LabelLayout['ingredients'] = null
+  let headerY: number = M // не влезло или состава нет — шапка у верхнего поля
   if (input.ingredients.trim()) {
     const hasDate = input.date !== null
     const text = ingredientsLine(input.ingredients)
@@ -166,7 +175,9 @@ export function layoutLabel(
       const fit = linesFit(areaBottom - areaTop, px, INGREDIENTS.lineHeight)
       if (lines.length <= fit) {
         const h = blockH(lines.length, px, INGREDIENTS.lineHeight)
-        ingredients = { fontPx: px, lines, y: ingredientsY(areaTop, areaBottom, h, hasDate) }
+        const v = placeVertically(areaTop, areaBottom, h, hasDate)
+        headerY = v.headerY
+        ingredients = { fontPx: px, lines, y: v.y }
         break
       }
       if (px === INGREDIENTS.minPx) {
@@ -177,7 +188,7 @@ export function layoutLabel(
     }
   }
 
-  return { name, ingredients, date: input.date === null ? null : `Испечено: ${input.date}`, overflow }
+  return { name, headerY, ingredients, date: input.date === null ? null : `Испечено: ${input.date}`, overflow }
 }
 
 /**

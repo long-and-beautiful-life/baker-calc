@@ -69,38 +69,53 @@ describe('layoutLabel', () => {
   })
 })
 
-describe('состав по вертикали — как space-between', () => {
+describe('вертикаль: с датой — space-between, без даты — space-around', () => {
   /** Низ последней строки состава */
   const bottomOf = (i: NonNullable<LabelLayout['ingredients']>) =>
     i.y + (i.lines.length - 1) * i.fontPx * INGREDIENTS.lineHeight + i.fontPx
-  /** Низ шапки (логотип или название) */
-  const headerBottom = (l: LabelLayout) => ingredientsTop(l.name) - INGREDIENTS.gapTop
+  /** Низ шапки (логотип или название) с учётом сдвига шапки */
+  const headerBottom = (l: LabelLayout) => ingredientsTop(l.name) - INGREDIENTS.gapTop + (l.headerY - LABEL.marginPx)
+  const M = LABEL.marginPx
 
-  it('с датой — равные зазоры над составом и под ним', () => {
+  it('с датой — шапка у верхнего поля, равные зазоры над составом и под ним', () => {
     const l = layoutLabel({ name: 'Хлеб', ingredients: 'мука ржаная, вода, соль', date: '07.12.2026' }, m)
     const i = l.ingredients!
+    expect(l.headerY).toBe(M)
     const top = i.y - headerBottom(l)
     const bottom = dateTop() - bottomOf(i)
     expect(Math.abs(top - bottom)).toBeLessThanOrEqual(1)
   })
-  it('без даты — состав прижат к нижнему полю', () => {
-    const l = layoutLabel({ name: 'Хлеб', ingredients: 'мука ржаная, вода, соль', date: null }, m)
-    expect(bottomOf(l.ingredients!)).toBeCloseTo(LABEL.hPx - LABEL.marginPx, 0)
+  it('без даты — зазоры F/4, F/2, F/4', () => {
+    for (const name of ['Хлеб', 'Ржаной хлебушек домашний на закваске']) {
+      const l = layoutLabel({ name, ingredients: 'мука ржаная, вода, соль', date: null }, m)
+      const i = l.ingredients!
+      const top = l.headerY - M
+      const middle = i.y - headerBottom(l)
+      const bottom = LABEL.hPx - M - bottomOf(i)
+      const F = top + middle + bottom
+      expect(F).toBeGreaterThan(0)
+      expect(Math.abs(top - F / 4)).toBeLessThanOrEqual(1)
+      expect(Math.abs(middle - F / 2)).toBeLessThanOrEqual(1)
+      expect(Math.abs(bottom - F / 4)).toBeLessThanOrEqual(1)
+    }
   })
   it('название в 2 строки — состав не залезает на шапку и не уходит за дату', () => {
     for (const date of ['07.12.2026', null]) {
       const l = layoutLabel({ name: 'Ржаной хлебушек домашний на закваске', ingredients: Array(6).fill('мука ржаная').join(', '), date }, m)
       expect(l.name.lines).toHaveLength(2)
       const i = l.ingredients!
-      expect(i.y).toBeGreaterThanOrEqual(ingredientsTop(l.name))
-      const limit = date ? dateTop() - DATE.gapTop : LABEL.hPx - LABEL.marginPx
+      expect(i.y).toBeGreaterThan(headerBottom(l))
+      const limit = date ? dateTop() - DATE.gapTop : LABEL.hPx - M
       expect(bottomOf(i)).toBeLessThanOrEqual(limit + 1)
     }
   })
-  it('не влезший состав занимает область сверху, как раньше', () => {
+  it('не влезший состав: шапка у верхнего поля, состав с верха области', () => {
     const long = Array(80).fill('мука пшеничная').join(', ')
-    const l = layoutLabel({ name: 'Хлеб', ingredients: long, date: '07.12.2026' }, m)
-    expect(l.ingredients!.y).toBe(ingredientsTop(l.name))
+    for (const date of ['07.12.2026', null]) {
+      const l = layoutLabel({ name: 'Хлеб', ingredients: long, date }, m)
+      expect(l.headerY).toBe(M)
+      expect(l.ingredients!.y).toBe(ingredientsTop(l.name))
+    }
   })
 })
 
