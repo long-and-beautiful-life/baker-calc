@@ -1,0 +1,59 @@
+import { describe, it, expect } from 'vitest'
+import { layoutLabel, wrap, type Measure } from './layout'
+
+// Фейковый измеритель: каждый символ — половина кегля
+const m: Measure = (t, px) => t.length * px * 0.5
+
+describe('wrap', () => {
+  it('переносит по словам', () => {
+    expect(wrap('аа бб вв', 30, 10, 500, m)).toEqual(['аа бб', 'вв'])
+  })
+  it('слово шире строки рвётся по символам', () => {
+    expect(wrap('абвгдеж', 15, 10, 500, m)).toEqual(['абв', 'где', 'ж'])
+  })
+})
+
+describe('layoutLabel', () => {
+  it('короткий состав — крупным шрифтом, без переполнения', () => {
+    const l = layoutLabel({ name: 'Ржаной', ingredients: 'мука ржаная, вода, соль', date: '07.12.2026' }, m)
+    expect(l.ingredients!.fontPx).toBe(38)
+    expect(l.ingredients!.lines[0].startsWith('Состав: ')).toBe(true)
+    expect(l.ingredients!.lines.at(-1)!.endsWith('.')).toBe(true)
+    expect(l.overflow).toBe(false)
+  })
+  it('длинный состав уменьшается, но не меньше 27 px; не влез — overflow', () => {
+    const long = Array(80).fill('мука пшеничная').join(', ')
+    const l = layoutLabel({ name: 'Хлеб', ingredients: long, date: null }, m)
+    expect(l.ingredients!.fontPx).toBe(27)
+    expect(l.overflow).toBe(true)
+  })
+  it('пустой состав — блока нет', () => {
+    expect(layoutLabel({ name: 'Хлеб', ingredients: '', date: null }, m).ingredients).toBeNull()
+    expect(layoutLabel({ name: 'Хлеб', ingredients: '   ', date: null }, m).ingredients).toBeNull()
+  })
+  it('слово длиннее строки рвётся по символам, название — не больше 2 строк', () => {
+    const l = layoutLabel({ name: 'Ж'.repeat(60), ingredients: 'вода', date: null }, m)
+    expect(l.name.fontPx).toBe(38)
+    expect(l.name.lines).toHaveLength(2)
+    expect(l.overflow).toBe(true)
+  })
+  it('без даты состав получает место внизу', () => {
+    const text = Array(12).fill('мука ржаная').join(', ')
+    const withDate = layoutLabel({ name: 'Хлеб', ingredients: text, date: '07.12.2026' }, m)
+    const noDate = layoutLabel({ name: 'Хлеб', ingredients: text, date: null }, m)
+    expect(noDate.ingredients!.fontPx).toBeGreaterThanOrEqual(withDate.ingredients!.fontPx)
+  })
+  it('точка в конце не удваивается', () => {
+    const l = layoutLabel({ name: 'Хлеб', ingredients: 'вода.', date: null }, m)
+    expect(l.ingredients!.lines).toEqual(['Состав: вода.'])
+  })
+  it('дата подписывается «Испечено:»', () => {
+    expect(layoutLabel({ name: 'Хлеб', ingredients: 'вода', date: '07.12.2026' }, m).date).toBe('Испечено: 07.12.2026')
+    expect(layoutLabel({ name: 'Хлеб', ingredients: 'вода', date: null }, m).date).toBeNull()
+  })
+  it('не влезший состав обрезается по высоте, а не рисуется за край', () => {
+    const long = Array(80).fill('мука пшеничная').join(', ')
+    const l = layoutLabel({ name: 'Хлеб', ingredients: long, date: null }, m)
+    expect(l.ingredients!.lines.length).toBeLessThan(wrap('Состав: ' + long + '.', 543, 27, 500, m).length)
+  })
+})

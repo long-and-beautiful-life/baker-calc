@@ -1,0 +1,144 @@
+// Раскладка этикетки 50×30 мм: подбор кегля и перенос строк. Чистые функции, без DOM —
+// вся геометрия здесь, отрисовка (render.ts) только рисует по готовым числам.
+
+/** Холст этикетки: 50×30 мм при 300 dpi, поля 2 мм */
+export const LABEL = { wPx: 591, hPx: 354, wMm: 50, hMm: 30, marginPx: 24 } as const
+
+/** Ширина текста в px для заданного кегля и насыщенности */
+export type Measure = (text: string, fontPx: number, weight: 500 | 800) => number
+
+export interface LabelLayout {
+  name: { fontPx: number; lines: string[] }
+  ingredients: { fontPx: number; lines: string[] } | null
+  date: string | null
+  overflow: boolean
+}
+
+const M = LABEL.marginPx
+
+/** Логотип: слева вверху, ширина 150, высота по пропорции viewBox 910×525 */
+export const LOGO = { x: M, y: M, w: 150, h: Math.round((150 * 525) / 910) } as const
+
+/** Название: справа от логотипа до правого поля, 58 → 38 px, не больше 2 строк */
+export const NAME = { x: M + LOGO.w + 16, maxPx: 58, minPx: 38, step: 2, maxLines: 2, lineHeight: 1.1 } as const
+const NAME_W = LABEL.wPx - M - NAME.x
+
+/** Состав: на всю ширину между полями, 38 → 27 px шагом 1 */
+export const INGREDIENTS = { x: M, gapTop: 14, maxPx: 38, minPx: 27, lineHeight: 1.15 } as const
+const INGR_W = LABEL.wPx - 2 * M
+
+/** Дата: внизу слева, 29 px; над ней отступ 10 */
+export const DATE = { x: M, px: 29, gapTop: 10 } as const
+
+/** Высота блока из n строк: межстрочный между строками, последняя — ровно кегль */
+const blockH = (n: number, px: number, lh: number) => (n > 0 ? (n - 1) * px * lh + px : 0)
+
+/** Разбивает слово шире строки на куски по символам */
+function splitWord(word: string, maxW: number, fontPx: number, weight: 500 | 800, measure: Measure): string[] {
+  const parts: string[] = []
+  let cur = ''
+  for (const ch of word) {
+    if (cur && measure(cur + ch, fontPx, weight) > maxW) {
+      parts.push(cur)
+      cur = ch
+    } else cur += ch
+  }
+  if (cur) parts.push(cur)
+  return parts
+}
+
+/** Перенос по словам; слово шире строки рвётся по символам */
+export function wrap(text: string, maxW: number, fontPx: number, weight: 500 | 800, measure: Measure): string[] {
+  const lines: string[] = []
+  let cur = ''
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const candidate = cur ? `${cur} ${word}` : word
+    if (measure(candidate, fontPx, weight) <= maxW) {
+      cur = candidate
+      continue
+    }
+    if (cur) lines.push(cur)
+    cur = ''
+    if (measure(word, fontPx, weight) <= maxW) cur = word
+    else {
+      const parts = splitWord(word, maxW, fontPx, weight, measure)
+      lines.push(...parts.slice(0, -1))
+      cur = parts.at(-1) ?? ''
+    }
+  }
+  if (cur) lines.push(cur)
+  return lines
+}
+
+/** Верх блока названия: по центру логотипа, но не выше верхнего поля */
+export function nameTop(name: LabelLayout['name']): number {
+  const h = blockH(name.lines.length, name.fontPx, NAME.lineHeight)
+  return Math.max(M, LOGO.y + LOGO.h / 2 - h / 2)
+}
+
+/** Верх блока состава: низ шапки (логотип или название, что ниже) + отступ */
+export function ingredientsTop(name: LabelLayout['name']): number {
+  const nameBottom = nameTop(name) + blockH(name.lines.length, name.fontPx, NAME.lineHeight)
+  return Math.max(LOGO.y + LOGO.h, nameBottom) + INGREDIENTS.gapTop
+}
+
+/** Верх строки даты */
+export const dateTop = (): number => LABEL.hPx - M - DATE.px
+
+/** Низ области состава: над датой или нижнее поле */
+const ingredientsBottom = (hasDate: boolean) => (hasDate ? dateTop() - DATE.gapTop : LABEL.hPx - M)
+
+/** Сколько строк кегля px помещается в высоту h */
+function linesFit(h: number, px: number, lh: number): number {
+  if (h < px) return 0
+  return Math.floor((h - px) / (px * lh)) + 1
+}
+
+/** «Состав: …» с точкой в конце (без удвоения) */
+function ingredientsLine(text: string): string {
+  const t = text.trim()
+  return `Состав: ${t.endsWith('.') ? t : `${t}.`}`
+}
+
+export function layoutLabel(
+  input: { name: string; ingredients: string; date: string | null },
+  measure: Measure,
+): LabelLayout {
+  let overflow = false
+
+  // Название: первый кегль сверху, при котором влезает в 2 строки
+  let name: LabelLayout['name'] = { fontPx: NAME.minPx, lines: wrap(input.name, NAME_W, NAME.minPx, 800, measure) }
+  for (let px: number = NAME.maxPx; px >= NAME.minPx; px -= NAME.step) {
+    const lines = wrap(input.name, NAME_W, px, 800, measure)
+    if (lines.length <= NAME.maxLines) {
+      name = { fontPx: px, lines }
+      break
+    }
+  }
+  if (name.lines.length > NAME.maxLines) {
+    overflow = true
+    name = { ...name, lines: name.lines.slice(0, NAME.maxLines) }
+  }
+
+  // Состав: первый кегль сверху, при котором все строки помещаются по высоте
+  let ingredients: LabelLayout['ingredients'] = null
+  if (input.ingredients.trim()) {
+    const text = ingredientsLine(input.ingredients)
+    const h = ingredientsBottom(input.date !== null) - ingredientsTop(name)
+    for (let px: number = INGREDIENTS.maxPx; px >= INGREDIENTS.minPx; px--) {
+      const lines = wrap(text, INGR_W, px, 500, measure)
+      const fit = linesFit(h, px, INGREDIENTS.lineHeight)
+      if (lines.length <= fit) {
+        ingredients = { fontPx: px, lines }
+        break
+      }
+      if (px === INGREDIENTS.minPx) {
+        // Не влезло и на минимуме — рисуем сколько влезло и предупреждаем
+        overflow = true
+        ingredients = { fontPx: px, lines: lines.slice(0, fit) }
+      }
+    }
+  }
+
+  return { name, ingredients, date: input.date === null ? null : `Испечено: ${input.date}`, overflow }
+}
