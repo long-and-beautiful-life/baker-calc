@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { layoutLabel, thresholdBW, wrap, type Measure } from './layout'
+import { DATE, INGREDIENTS, LABEL, dateTop, ingredientsTop, layoutLabel, thresholdBW, wrap, type LabelLayout, type Measure } from './layout'
 
 // Фейковый измеритель: каждый символ — половина кегля
 const m: Measure = (t, px) => t.length * px * 0.5
@@ -66,6 +66,41 @@ describe('layoutLabel', () => {
     const long = Array(80).fill('мука пшеничная').join(', ')
     const l = layoutLabel({ name: 'Хлеб', ingredients: long, date: null }, m)
     expect(l.ingredients!.lines.length).toBeLessThan(wrap('Состав: ' + long + '.', 543, 27, 500, m).length)
+  })
+})
+
+describe('состав по вертикали — как space-between', () => {
+  /** Низ последней строки состава */
+  const bottomOf = (i: NonNullable<LabelLayout['ingredients']>) =>
+    i.y + (i.lines.length - 1) * i.fontPx * INGREDIENTS.lineHeight + i.fontPx
+  /** Низ шапки (логотип или название) */
+  const headerBottom = (l: LabelLayout) => ingredientsTop(l.name) - INGREDIENTS.gapTop
+
+  it('с датой — равные зазоры над составом и под ним', () => {
+    const l = layoutLabel({ name: 'Хлеб', ingredients: 'мука ржаная, вода, соль', date: '07.12.2026' }, m)
+    const i = l.ingredients!
+    const top = i.y - headerBottom(l)
+    const bottom = dateTop() - bottomOf(i)
+    expect(Math.abs(top - bottom)).toBeLessThanOrEqual(1)
+  })
+  it('без даты — состав прижат к нижнему полю', () => {
+    const l = layoutLabel({ name: 'Хлеб', ingredients: 'мука ржаная, вода, соль', date: null }, m)
+    expect(bottomOf(l.ingredients!)).toBeCloseTo(LABEL.hPx - LABEL.marginPx, 0)
+  })
+  it('название в 2 строки — состав не залезает на шапку и не уходит за дату', () => {
+    for (const date of ['07.12.2026', null]) {
+      const l = layoutLabel({ name: 'Ржаной хлебушек домашний на закваске', ingredients: Array(6).fill('мука ржаная').join(', '), date }, m)
+      expect(l.name.lines).toHaveLength(2)
+      const i = l.ingredients!
+      expect(i.y).toBeGreaterThanOrEqual(ingredientsTop(l.name))
+      const limit = date ? dateTop() - DATE.gapTop : LABEL.hPx - LABEL.marginPx
+      expect(bottomOf(i)).toBeLessThanOrEqual(limit + 1)
+    }
+  })
+  it('не влезший состав занимает область сверху, как раньше', () => {
+    const long = Array(80).fill('мука пшеничная').join(', ')
+    const l = layoutLabel({ name: 'Хлеб', ingredients: long, date: '07.12.2026' }, m)
+    expect(l.ingredients!.y).toBe(ingredientsTop(l.name))
   })
 })
 

@@ -9,7 +9,8 @@ export type Measure = (text: string, fontPx: number, weight: 500 | 800) => numbe
 
 export interface LabelLayout {
   name: { fontPx: number; lines: string[] }
-  ingredients: { fontPx: number; lines: string[] } | null
+  /** y — верх первой строки состава */
+  ingredients: { fontPx: number; lines: string[]; y: number } | null
   date: string | null
   overflow: boolean
 }
@@ -96,7 +97,7 @@ export function nameTop(name: LabelLayout['name']): number {
   return Math.max(M, LOGO.y + LOGO.h / 2 - h / 2)
 }
 
-/** Верх блока состава: низ шапки (логотип или название, что ниже) + отступ */
+/** Верх области состава: низ шапки (логотип или название, что ниже) + минимальный отступ */
 export function ingredientsTop(name: LabelLayout['name']): number {
   const nameBottom = nameTop(name) + blockH(name.lines.length, name.fontPx, NAME.lineHeight)
   return Math.max(LOGO.y + LOGO.h, nameBottom) + INGREDIENTS.gapTop
@@ -107,6 +108,18 @@ export const dateTop = (): number => LABEL.hPx - M - DATE.px
 
 /** Низ области состава: над датой или нижнее поле */
 const ingredientsBottom = (hasDate: boolean) => (hasDate ? dateTop() - DATE.gapTop : LABEL.hPx - M)
+
+/**
+ * Верх состава высотой h — как flex-колонка со space-between [шапка, состав, дата]:
+ * с датой — посередине между шапкой и датой (зазоры равны), без даты — у нижнего поля.
+ * Минимальные отступы области (areaTop…areaBottom) не нарушаются.
+ */
+function ingredientsY(areaTop: number, areaBottom: number, h: number, hasDate: boolean): number {
+  const y = hasDate
+    ? (areaTop - INGREDIENTS.gapTop + dateTop() - h) / 2 // низ шапки + половина свободного места
+    : LABEL.hPx - M - h
+  return Math.min(Math.max(y, areaTop), areaBottom - h)
+}
 
 /** Сколько строк кегля px помещается в высоту h */
 function linesFit(h: number, px: number, lh: number): number {
@@ -140,22 +153,26 @@ export function layoutLabel(
     name = { ...name, lines: name.lines.slice(0, NAME.maxLines) }
   }
 
-  // Состав: первый кегль сверху, при котором все строки помещаются по высоте
+  // Состав: первый кегль сверху, при котором все строки помещаются в область
+  // между шапкой и датой (или нижним полем) с минимальными отступами
   let ingredients: LabelLayout['ingredients'] = null
   if (input.ingredients.trim()) {
+    const hasDate = input.date !== null
     const text = ingredientsLine(input.ingredients)
-    const h = ingredientsBottom(input.date !== null) - ingredientsTop(name)
+    const areaTop = ingredientsTop(name)
+    const areaBottom = ingredientsBottom(hasDate)
     for (let px: number = INGREDIENTS.maxPx; px >= INGREDIENTS.minPx; px--) {
       const lines = wrap(text, INGR_W, px, 500, measure)
-      const fit = linesFit(h, px, INGREDIENTS.lineHeight)
+      const fit = linesFit(areaBottom - areaTop, px, INGREDIENTS.lineHeight)
       if (lines.length <= fit) {
-        ingredients = { fontPx: px, lines }
+        const h = blockH(lines.length, px, INGREDIENTS.lineHeight)
+        ingredients = { fontPx: px, lines, y: ingredientsY(areaTop, areaBottom, h, hasDate) }
         break
       }
       if (px === INGREDIENTS.minPx) {
-        // Не влезло и на минимуме — рисуем сколько влезло и предупреждаем
+        // Не влезло и на минимуме — рисуем сколько влезло с верха области и предупреждаем
         overflow = true
-        ingredients = { fontPx: px, lines: lines.slice(0, fit) }
+        ingredients = { fontPx: px, lines: lines.slice(0, fit), y: areaTop }
       }
     }
   }

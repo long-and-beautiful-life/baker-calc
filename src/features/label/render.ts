@@ -1,6 +1,6 @@
 // Отрисовка этикетки на canvas по готовой раскладке (layout.ts). Только DOM, без расчётов размеров.
 import logoUrl from './logo-black.svg'
-import { DATE, INGREDIENTS, LABEL, LOGO, NAME, dateTop, ingredientsTop, nameTop, thresholdBW, type LabelLayout, type Measure } from './layout'
+import { DATE, INGREDIENTS, LABEL, LOGO, NAME, dateTop, nameTop, thresholdBW, type LabelLayout, type Measure } from './layout'
 
 const FAMILY = '"Nunito Variable"'
 const font = (weight: 500 | 800, px: number) => `${weight} ${px}px ${FAMILY}`
@@ -44,9 +44,9 @@ export function drawLabel(ctx: CanvasRenderingContext2D, layout: LabelLayout, lo
   drawLines(ctx, layout.name.lines, NAME.x, nameTop(layout.name), layout.name.fontPx, NAME.lineHeight)
 
   if (layout.ingredients) {
-    const { fontPx, lines } = layout.ingredients
+    const { fontPx, lines, y } = layout.ingredients
     ctx.font = font(500, fontPx)
-    drawLines(ctx, lines, INGREDIENTS.x, ingredientsTop(layout.name), fontPx, INGREDIENTS.lineHeight)
+    drawLines(ctx, lines, INGREDIENTS.x, y, fontPx, INGREDIENTS.lineHeight)
   }
 
   if (layout.date) {
