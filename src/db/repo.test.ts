@@ -76,6 +76,13 @@ describe('правила этапов', () => {
 })
 
 describe('копия изделия', () => {
+  it('копия не наследует ручные правки этикетки', async () => {
+    await setLabelText(RID, 'name', 'Своё имя')
+    const copyId = (await cloneRecipe(RID))!
+    expect((await get()).label).toBeDefined()
+    expect((await db.recipes.get(copyId))!.label).toBeUndefined()
+  })
+
   it('копирует рецепт с новыми id и переводит ссылки на свои этапы', async () => {
     const copyId = (await cloneRecipe(RID))!
     const src = await get()

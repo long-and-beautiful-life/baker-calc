@@ -7,7 +7,7 @@ import { IconAlert, IconBack, IconShare } from '../../ui/icons'
 import { LABEL, layoutLabel, type LabelLayout } from './layout'
 import { jpegToPdf } from './pdf'
 import { canvasMeasure, drawLabel, loadLabelAssets } from './render'
-import { shareOrDownload } from './share'
+import { labelFileName, shareOrDownload } from './share'
 import './label.css'
 
 /** Показывать ли дату выпечки — запоминается на этом устройстве */
@@ -58,7 +58,7 @@ function LabelEditor({ recipe, products }: { recipe: Recipe; products: Product[]
     if (ctx && layout && assets.logo) drawLabel(ctx, layout, assets.logo)
   }, [layout, assets.logo])
 
-  const file = useLabelFile(canvasRef, layout, `Этикетка — ${text.name || 'изделие'}.pdf`)
+  const file = useLabelFile(canvasRef, layout, labelFileName(text.name))
 
   const toggleDate = (on: boolean) => {
     setShowDate(on)

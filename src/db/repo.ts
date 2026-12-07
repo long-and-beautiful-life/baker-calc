@@ -77,6 +77,7 @@ export async function cloneRecipe(id: string): Promise<string | undefined> {
     createdAt: now,
     updatedAt: now,
   }
+  delete copy.label // ручные правки этикетки оригинала копия не наследует
   copy.stages = copy.stages.map((s) => ({
     ...s,
     id: stageIds.get(s.id)!,

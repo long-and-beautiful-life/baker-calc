@@ -180,8 +180,8 @@ export function layoutLabel(
       if (lines.length <= fit) {
         const h = blockH(lines.length, px, INGREDIENTS.lineHeight)
         const v = placeVertically(areaTop, areaBottom, h, hasDate)
-        headerY = v.headerY
-        ingredients = { fontPx: px, lines, y: v.y }
+        headerY = Math.round(v.headerY) // целые пиксели: логотип не рисуется на дробном y
+        ingredients = { fontPx: px, lines, y: Math.round(v.y) }
         break
       }
       if (px === INGREDIENTS.minPx) {
