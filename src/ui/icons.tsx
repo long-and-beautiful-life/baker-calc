@@ -26,6 +26,6 @@ export {
   TriangleAlert as IconAlert,
   /** Этикетка изделия */
   Tag as IconLabel,
-  /** Отправить файл в другое приложение */
-  Share as IconShare,
+  /** PDF-файл (этикетка) */
+  FileText as IconPdf,
 } from 'lucide-react'

@@ -1,4 +1,6 @@
-// Отдать готовый PDF: на телефоне — системное «Поделиться» (там выбирают NIIMBOT), иначе — скачать.
+// Отдать готовый PDF: открыть его во встроенном просмотрщике браузера. Там кнопка «Поделиться»
+// показывает NIIMBOT — приложение берёт только настоящий файл («Открыть в…»), а в окне
+// navigator.share({ files }) на iPhone его нет.
 
 /** Имя PDF: символы, запрещённые в именах файлов, → пробел; пусто → «изделие» */
 export function labelFileName(name: string): string {
@@ -6,32 +8,26 @@ export function labelFileName(name: string): string {
   return `Этикетка — ${safe || 'изделие'}.pdf`
 }
 
+/** Ссылка на прошлый PDF: просмотрщику она нужна, пока открыт, — отзываем, только когда открываем новый */
+let lastUrl: string | null = null
+
 /**
- * Вызывать прямо из обработчика нажатия, без `await` перед ним:
- * iOS разрешает `navigator.share` только сразу после жеста пользователя.
+ * Открывает PDF в новой вкладке (окне). Вызывать прямо из обработчика нажатия, без `await`
+ * перед ним: иначе браузер сочтёт окно непрошеным и заблокирует. Заблокировал — скачиваем файл.
  */
-export async function shareOrDownload(file: File): Promise<void> {
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] })
-      return
-    } catch (e) {
-      // Закрыли окно «Поделиться» — это не ошибка
-      if (e instanceof DOMException && e.name === 'AbortError') return
-      // Другая ошибка (нет доступа, сбой) — не молчим, а скачиваем файл
-    }
-  }
-  download(file)
+export function openPdf(file: File): void {
+  if (lastUrl) URL.revokeObjectURL(lastUrl)
+  const url = URL.createObjectURL(file)
+  lastUrl = url
+  const w = window.open(url, '_blank')
+  if (!w) download(url, file.name)
 }
 
-function download(file: File) {
-  const url = URL.createObjectURL(file)
+function download(url: string, fileName: string) {
   const a = document.createElement('a')
   a.href = url
-  a.download = file.name
+  a.download = fileName
   document.body.append(a)
   a.click()
   a.remove()
-  // Сразу отзывать нельзя: часть браузеров начинает скачивание асинхронно
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }

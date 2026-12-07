@@ -78,30 +78,30 @@ textarea.label-page__input {
 }
 
 /* Отступ от нижнего меню даёт .main (--bottom-ui) — кнопка не уходит под него */
-.label-page__share {
+.label-page__export {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin-top: 4px;
 }
 
-.label-page__share .btn {
+.label-page__export .btn {
   gap: 8px;
   height: 56px;
   font-size: var(--fs-lg);
 }
 
-.label-page__share .btn svg {
+.label-page__export .btn svg {
   width: 20px;
   height: 20px;
 }
 
-.label-page__share .btn:disabled {
+.label-page__export .btn:disabled {
   opacity: 0.5;
   cursor: default;
 }
 
-.label-page__share .field__hint {
+.label-page__export .field__hint {
   text-align: center;
 }
 

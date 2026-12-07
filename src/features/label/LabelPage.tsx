@@ -3,11 +3,11 @@ import { Link, useParams } from 'react-router'
 import { labelText } from '../../domain/label'
 import type { Product, Recipe } from '../../domain/types'
 import { setLabelText, useProducts, useRecipe } from '../../db/repo'
-import { IconAlert, IconBack, IconShare } from '../../ui/icons'
+import { IconAlert, IconBack, IconPdf } from '../../ui/icons'
 import { LABEL, layoutLabel, type LabelLayout } from './layout'
 import { jpegToPdf } from './pdf'
 import { canvasMeasure, drawLabel, loadLabelAssets } from './render'
-import { labelFileName, shareOrDownload } from './share'
+import { labelFileName, openPdf } from './share'
 import './label.css'
 
 /** Показывать ли дату выпечки — запоминается на этом устройстве */
@@ -40,7 +40,6 @@ function LabelEditor({ recipe, products }: { recipe: Recipe; products: Product[]
   const [showDate, setShowDate] = useState(readShowDate)
   const [date, setDate] = useState(todayIso)
   const assets = useLabelAssets()
-  const [canShare] = useState(canShareFiles)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   const dateText = showDate && date ? isoToRu(date) : null
@@ -146,17 +145,17 @@ function LabelEditor({ recipe, products }: { recipe: Recipe; products: Product[]
         )}
       </div>
 
-      <div className="label-page__share">
+      <div className="label-page__export">
         <button
           type="button"
           className="btn btn-primary"
           disabled={!file}
-          // Никаких await до shareOrDownload: iOS даёт «Поделиться» только сразу после нажатия
-          onClick={() => file && void shareOrDownload(file)}
+          // Никаких await до openPdf: новое окно браузер открывает только сразу после нажатия
+          onClick={() => file && openPdf(file)}
         >
-          <IconShare /> Поделиться
+          <IconPdf /> Открыть PDF
         </button>
-        <p className="field__hint">{canShare ? 'Выберите NIIMBOT в списке' : 'Файл PDF скачается'}</p>
+        <p className="field__hint">Откроется PDF — нажмите „Поделиться“ и выберите NIIMBOT</p>
       </div>
     </div>
   )
@@ -264,15 +263,6 @@ function measurer() {
   measureCtx ??= document.createElement('canvas').getContext('2d')
   if (!measureCtx) throw new Error('Canvas 2D недоступен')
   return canvasMeasure(measureCtx)
-}
-
-/** Умеет ли устройство отдать PDF через «Поделиться» (телефон) — иначе файл скачается */
-function canShareFiles(): boolean {
-  try {
-    return navigator.canShare?.({ files: [new File([''], 'label.pdf', { type: 'application/pdf' })] }) ?? false
-  } catch {
-    return false
-  }
 }
 
 function readShowDate(): boolean {
