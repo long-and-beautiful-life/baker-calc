@@ -116,7 +116,8 @@ const ingredientsBottom = (hasDate: boolean) => (hasDate ? dateTop() - DATE.gapT
  * - с датой — space-between [шапка, состав, дата]: шапка у верхнего поля, состав посередине
  *   между шапкой и датой (зазоры равны), но не ближе минимальных отступов;
  * - без даты — space-around [шапка, состав]: свободное место F делится F/4, F/2, F/4,
- *   шапка (логотип и название вместе) сдвигается вниз на F/4.
+ *   шапка (логотип и название вместе) сдвигается вниз на F/4; если F/2 меньше минимального
+ *   отступа (14), средний зазор = 14, остаток — поровну сверху и снизу.
  */
 function placeVertically(areaTop: number, areaBottom: number, h: number, hasDate: boolean): { headerY: number; y: number } {
   const headerBottom = areaTop - INGREDIENTS.gapTop
@@ -125,8 +126,11 @@ function placeVertically(areaTop: number, areaBottom: number, h: number, hasDate
     return { headerY: M, y: Math.min(Math.max(y, areaTop), areaBottom - h) }
   }
   const free = LABEL.hPx - 2 * M - (headerBottom - M) - h
-  if (free <= 0) return { headerY: M, y: areaTop }
-  return { headerY: M + free / 4, y: headerBottom + free / 4 + free / 2 }
+  if (free < INGREDIENTS.gapTop) return { headerY: M, y: areaTop }
+  // Средний зазор не меньше минимального; что осталось — поровну сверху и снизу
+  const middle = Math.max(free / 2, INGREDIENTS.gapTop)
+  const edge = (free - middle) / 2
+  return { headerY: M + edge, y: headerBottom + edge + middle }
 }
 
 /** Сколько строк кегля px помещается в высоту h */

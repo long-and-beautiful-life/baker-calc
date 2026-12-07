@@ -99,6 +99,20 @@ describe('вертикаль: с датой — space-between, без даты �
       expect(Math.abs(bottom - F / 4)).toBeLessThanOrEqual(1)
     }
   })
+  it('без даты — почти полный состав: средний зазор не меньше 14, остаток поровну сверху и снизу', () => {
+    // подобрано под фейковый измеритель: F ≈ 17, т. е. F/2 < 14
+    const l = layoutLabel({ name: 'Хлеб', ingredients: Array(43).fill('аа').join(' '), date: null }, m)
+    const i = l.ingredients!
+    expect(l.overflow).toBe(false)
+    const top = l.headerY - M
+    const middle = i.y - headerBottom(l)
+    const bottom = LABEL.hPx - M - bottomOf(i)
+    const F = top + middle + bottom
+    expect(F / 2).toBeLessThan(INGREDIENTS.gapTop)
+    expect(Math.abs(middle - INGREDIENTS.gapTop)).toBeLessThanOrEqual(1)
+    expect(Math.abs(top - (F - INGREDIENTS.gapTop) / 2)).toBeLessThanOrEqual(1)
+    expect(Math.abs(bottom - (F - INGREDIENTS.gapTop) / 2)).toBeLessThanOrEqual(1)
+  })
   it('название в 2 строки — состав не залезает на шапку и не уходит за дату', () => {
     for (const date of ['07.12.2026', null]) {
       const l = layoutLabel({ name: 'Ржаной хлебушек домашний на закваске', ingredients: Array(6).fill('мука ржаная').join(', '), date }, m)
