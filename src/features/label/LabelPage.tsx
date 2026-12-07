@@ -40,6 +40,7 @@ function LabelEditor({ recipe, products }: { recipe: Recipe; products: Product[]
   const [showDate, setShowDate] = useState(readShowDate)
   const [date, setDate] = useState(todayIso)
   const assets = useLabelAssets()
+  const [canShare] = useState(canShareFiles)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   const dateText = showDate && date ? isoToRu(date) : null
@@ -155,7 +156,7 @@ function LabelEditor({ recipe, products }: { recipe: Recipe; products: Product[]
         >
           <IconShare /> Поделиться
         </button>
-        <p className="field__hint">Выберите NIIMBOT в списке</p>
+        <p className="field__hint">{canShare ? 'Выберите NIIMBOT в списке' : 'Файл PDF скачается'}</p>
       </div>
     </div>
   )
@@ -263,6 +264,15 @@ function measurer() {
   measureCtx ??= document.createElement('canvas').getContext('2d')
   if (!measureCtx) throw new Error('Canvas 2D недоступен')
   return canvasMeasure(measureCtx)
+}
+
+/** Умеет ли устройство отдать PDF через «Поделиться» (телефон) — иначе файл скачается */
+function canShareFiles(): boolean {
+  try {
+    return navigator.canShare?.({ files: [new File([''], 'label.pdf', { type: 'application/pdf' })] }) ?? false
+  } catch {
+    return false
+  }
 }
 
 function readShowDate(): boolean {

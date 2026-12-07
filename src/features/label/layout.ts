@@ -47,7 +47,27 @@ function splitWord(word: string, maxW: number, fontPx: number, weight: 500 | 800
   return parts
 }
 
-/** Перенос по словам; слово шире строки рвётся по символам */
+/**
+ * Слово шире строки: сначала после дефиса (дефис остаётся в конце строки),
+ * часть, которая и так не влезает, — по символам. Куски собираются в строки без пробела.
+ */
+function breakWord(word: string, maxW: number, fontPx: number, weight: 500 | 800, measure: Measure): string[] {
+  const pieces = word
+    .split(/(?<=-)/)
+    .flatMap((part) => (measure(part, fontPx, weight) <= maxW ? [part] : splitWord(part, maxW, fontPx, weight, measure)))
+  const lines: string[] = []
+  let cur = ''
+  for (const piece of pieces) {
+    if (cur && measure(cur + piece, fontPx, weight) > maxW) {
+      lines.push(cur)
+      cur = piece
+    } else cur += piece
+  }
+  if (cur) lines.push(cur)
+  return lines
+}
+
+/** Перенос по словам; слово шире строки рвётся после дефиса, иначе по символам */
 export function wrap(text: string, maxW: number, fontPx: number, weight: 500 | 800, measure: Measure): string[] {
   const lines: string[] = []
   let cur = ''
@@ -61,7 +81,7 @@ export function wrap(text: string, maxW: number, fontPx: number, weight: 500 | 8
     cur = ''
     if (measure(word, fontPx, weight) <= maxW) cur = word
     else {
-      const parts = splitWord(word, maxW, fontPx, weight, measure)
+      const parts = breakWord(word, maxW, fontPx, weight, measure)
       lines.push(...parts.slice(0, -1))
       cur = parts.at(-1) ?? ''
     }
