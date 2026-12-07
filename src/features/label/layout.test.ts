@@ -133,6 +133,38 @@ describe('вертикаль: с датой — space-between, без даты �
   })
 })
 
+describe('кегль без разрыва слова посередине', () => {
+  // m: символ = половина кегля; строка названия 377 px, состава 543 px
+  it('название: слово не влезает на 58 px — берётся меньший кегль, где оно целое', () => {
+    const l = layoutLabel({ name: 'Пшеничнохлебный', ingredients: 'вода', date: null }, m)
+    expect(l.name).toEqual({ fontPx: 50, lines: ['Пшеничнохлебный'] })
+    expect(l.overflow).toBe(false)
+  })
+  it('название с дефисом: перенос после дефиса, слова целые', () => {
+    const l = layoutLabel({ name: 'Ржано-пшеничный хлеб', ingredients: 'вода', date: null }, m)
+    expect(l.name).toEqual({ fontPx: 52, lines: ['Ржано-', 'пшеничный хлеб'] })
+    expect(l.overflow).toBe(false)
+  })
+  it('название: даже на 38 px нужен разрыв слова — 38 px, разрыв и предупреждение', () => {
+    const l = layoutLabel({ name: 'Ж'.repeat(25), ingredients: 'вода', date: null }, m)
+    expect(l.name.fontPx).toBe(38)
+    expect(l.name.lines).toEqual(['Ж'.repeat(19), 'Ж'.repeat(6)])
+    expect(l.overflow).toBe(true)
+  })
+  it('состав: слово не влезает на 38 px — меньший кегль без разрыва', () => {
+    const word = 'а'.repeat(29)
+    const l = layoutLabel({ name: 'Хлеб', ingredients: word, date: null }, m)
+    expect(l.ingredients!.fontPx).toBe(36)
+    expect(l.ingredients!.lines).toEqual(['Состав:', `${word}.`])
+    expect(l.overflow).toBe(false)
+  })
+  it('состав: даже на 27 px нужен разрыв слова — 27 px и предупреждение', () => {
+    const l = layoutLabel({ name: 'Хлеб', ingredients: 'а'.repeat(45), date: null }, m)
+    expect(l.ingredients!.fontPx).toBe(27)
+    expect(l.overflow).toBe(true)
+  })
+})
+
 describe('thresholdBW', () => {
   it('серые пиксели становятся чисто чёрными или белыми, альфа — 255', () => {
     const d = new Uint8ClampedArray([

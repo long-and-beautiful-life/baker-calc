@@ -54,10 +54,20 @@ function splitWord(word: string, maxW: number, fontPx: number, weight: 500 | 800
  * Слово шире строки: сначала после дефиса (дефис остаётся в конце строки),
  * часть, которая и так не влезает, — по символам. Куски собираются в строки без пробела.
  */
-function breakWord(word: string, maxW: number, fontPx: number, weight: 500 | 800, measure: Measure): string[] {
+function breakWord(
+  word: string,
+  maxW: number,
+  fontPx: number,
+  weight: 500 | 800,
+  measure: Measure,
+): { lines: string[]; charSplit: boolean } {
+  let charSplit = false
   // Без lookbehind (?<=-): на Safari до 16.4 это синтаксическая ошибка всего модуля
-  const pieces = (word.match(/[^-]*-|[^-]+$/g) ?? [word])
-    .flatMap((part) => (measure(part, fontPx, weight) <= maxW ? [part] : splitWord(part, maxW, fontPx, weight, measure)))
+  const pieces = (word.match(/[^-]*-|[^-]+$/g) ?? [word]).flatMap((part) => {
+    if (measure(part, fontPx, weight) <= maxW) return [part]
+    charSplit = true
+    return splitWord(part, maxW, fontPx, weight, measure)
+  })
   const lines: string[] = []
   let cur = ''
   for (const piece of pieces) {
@@ -67,11 +77,23 @@ function breakWord(word: string, maxW: number, fontPx: number, weight: 500 | 800
     } else cur += piece
   }
   if (cur) lines.push(cur)
-  return lines
+  return { lines, charSplit }
 }
 
 /** Перенос по словам; слово шире строки рвётся после дефиса, иначе по символам */
 export function wrap(text: string, maxW: number, fontPx: number, weight: 500 | 800, measure: Measure): string[] {
+  return wrapText(text, maxW, fontPx, weight, measure).lines
+}
+
+/** Как wrap, плюс `charSplit` — пришлось ли рвать слово посередине (по символам) */
+export function wrapText(
+  text: string,
+  maxW: number,
+  fontPx: number,
+  weight: 500 | 800,
+  measure: Measure,
+): { lines: string[]; charSplit: boolean } {
+  let charSplit = false
   const lines: string[] = []
   let cur = ''
   for (const word of text.split(/\s+/).filter(Boolean)) {
@@ -84,13 +106,14 @@ export function wrap(text: string, maxW: number, fontPx: number, weight: 500 | 8
     cur = ''
     if (measure(word, fontPx, weight) <= maxW) cur = word
     else {
-      const parts = breakWord(word, maxW, fontPx, weight, measure)
-      lines.push(...parts.slice(0, -1))
-      cur = parts.at(-1) ?? ''
+      const broken = breakWord(word, maxW, fontPx, weight, measure)
+      charSplit ||= broken.charSplit
+      lines.push(...broken.lines.slice(0, -1))
+      cur = broken.lines.at(-1) ?? ''
     }
   }
   if (cur) lines.push(cur)
-  return lines
+  return { lines, charSplit }
 }
 
 /** Верх блока названия: по центру логотипа, но не выше верхнего поля */
@@ -151,18 +174,20 @@ export function layoutLabel(
 ): LabelLayout {
   let overflow = false
 
-  // Название: первый кегль сверху, при котором влезает в 2 строки
-  let name: LabelLayout['name'] = { fontPx: NAME.minPx, lines: wrap(input.name, NAME_W, NAME.minPx, 800, measure) }
+  // Название: первый кегль сверху, при котором влезает в 2 строки без разрыва слова посередине.
+  // Не нашлось — минимальный кегль как есть (с разрывом или обрезкой) и предупреждение
+  let name: LabelLayout['name'] | null = null
   for (let px: number = NAME.maxPx; px >= NAME.minPx; px -= NAME.step) {
-    const lines = wrap(input.name, NAME_W, px, 800, measure)
-    if (lines.length <= NAME.maxLines) {
+    const { lines, charSplit } = wrapText(input.name, NAME_W, px, 800, measure)
+    if (lines.length <= NAME.maxLines && !charSplit) {
       name = { fontPx: px, lines }
       break
     }
   }
-  if (name.lines.length > NAME.maxLines) {
+  if (!name) {
     overflow = true
-    name = { ...name, lines: name.lines.slice(0, NAME.maxLines) }
+    const { lines } = wrapText(input.name, NAME_W, NAME.minPx, 800, measure)
+    name = { fontPx: NAME.minPx, lines: lines.slice(0, NAME.maxLines) }
   }
 
   // Состав: первый кегль сверху, при котором все строки помещаются в область
@@ -175,9 +200,10 @@ export function layoutLabel(
     const areaTop = ingredientsTop(name)
     const areaBottom = ingredientsBottom(hasDate)
     for (let px: number = INGREDIENTS.maxPx; px >= INGREDIENTS.minPx; px--) {
-      const lines = wrap(text, INGR_W, px, 500, measure)
+      const { lines, charSplit } = wrapText(text, INGR_W, px, 500, measure)
       const fit = linesFit(areaBottom - areaTop, px, INGREDIENTS.lineHeight)
-      if (lines.length <= fit) {
+      // Слово, разорванное посередине, — тоже «не влезло»: пробуем кегль меньше
+      if (lines.length <= fit && !charSplit) {
         const h = blockH(lines.length, px, INGREDIENTS.lineHeight)
         const v = placeVertically(areaTop, areaBottom, h, hasDate)
         headerY = Math.round(v.headerY) // целые пиксели: логотип не рисуется на дробном y
@@ -185,7 +211,7 @@ export function layoutLabel(
         break
       }
       if (px === INGREDIENTS.minPx) {
-        // Не влезло и на минимуме — рисуем сколько влезло с верха области и предупреждаем
+        // Не влезло и на минимуме (или слово рвётся) — рисуем сколько влезло с верха области и предупреждаем
         overflow = true
         ingredients = { fontPx: px, lines: lines.slice(0, fit), y: areaTop }
       }
