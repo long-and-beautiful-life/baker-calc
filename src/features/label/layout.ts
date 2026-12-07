@@ -52,8 +52,8 @@ function splitWord(word: string, maxW: number, fontPx: number, weight: 500 | 800
  * часть, которая и так не влезает, — по символам. Куски собираются в строки без пробела.
  */
 function breakWord(word: string, maxW: number, fontPx: number, weight: 500 | 800, measure: Measure): string[] {
-  const pieces = word
-    .split(/(?<=-)/)
+  // Без lookbehind (?<=-): на Safari до 16.4 это синтаксическая ошибка всего модуля
+  const pieces = (word.match(/[^-]*-|[^-]+$/g) ?? [word])
     .flatMap((part) => (measure(part, fontPx, weight) <= maxW ? [part] : splitWord(part, maxW, fontPx, weight, measure)))
   const lines: string[] = []
   let cur = ''

@@ -17,6 +17,11 @@ describe('wrap', () => {
   it('часть после дефиса шире строки — дальше по символам', () => {
     expect(wrap('аб-вгдежз', 15, 10, 500, m)).toEqual(['аб-', 'вгд', 'ежз'])
   })
+  it('дефисы в начале, в конце и подряд не дают пустых кусков', () => {
+    const lines = wrap('-аб--вг-', 15, 10, 500, m)
+    expect(lines.join('')).toBe('-аб--вг-')
+    expect(lines.every((l) => l.length > 0 && m(l, 10, 500) <= 15)).toBe(true)
+  })
 })
 
 describe('layoutLabel', () => {
