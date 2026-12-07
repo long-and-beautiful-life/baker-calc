@@ -22,7 +22,7 @@ export async function loadLabelAssets(): Promise<HTMLImageElement> {
   })
   logo.src = logoUrl
   // Образец текста с кириллицей: без него грузится только латинское начертание (unicode-range)
-  const sample = 'Состав: Испечено 0123456789.'
+  const sample = 'Состав: Изготовлено 0123456789.:'
   await Promise.all([document.fonts.load(font(500, 38), sample), document.fonts.load(font(800, 58), sample), loaded])
   return logo
 }

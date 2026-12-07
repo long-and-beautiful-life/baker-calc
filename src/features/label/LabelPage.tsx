@@ -6,6 +6,7 @@ import { setLabelText, useProducts, useRecipe } from '../../db/repo'
 import { IconAlert, IconBack, IconPdf } from '../../ui/icons'
 import { LABEL, layoutLabel, type LabelLayout } from './layout'
 import { jpegToPdf } from './pdf'
+import { formatManufactured, hourNow, todayIso } from './date'
 import { canvasMeasure, drawLabel, loadLabelAssets } from './render'
 import { labelFileName, openPdf } from './share'
 import './label.css'
@@ -38,11 +39,14 @@ export function LabelPage() {
 function LabelEditor({ recipe, products }: { recipe: Recipe; products: Product[] }) {
   const text = labelText(recipe, products)
   const [showDate, setShowDate] = useState(readShowDate)
-  const [date, setDate] = useState(todayIso)
+  const [date, setDate] = useState(() => todayIso())
+  // Час по умолчанию — при открытии экрана; он же подставляется, если поле времени очистили
+  const [defaultTime] = useState(() => hourNow())
+  const [time, setTime] = useState(defaultTime)
   const assets = useLabelAssets()
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  const dateText = showDate && date ? isoToRu(date) : null
+  const dateText = showDate ? formatManufactured(date, time, defaultTime) : null
   const layout = useMemo(
     () =>
       assets.logo
@@ -132,16 +136,25 @@ function LabelEditor({ recipe, products }: { recipe: Recipe; products: Product[]
       <div className="label-page__date">
         <label className="label-page__switch">
           <input type="checkbox" role="switch" checked={showDate} onChange={(e) => toggleDate(e.target.checked)} />
-          Дата выпечки
+          Дата изготовления
         </label>
         {showDate && (
-          <input
-            type="date"
-            className="input label-page__date-input"
-            aria-label="Дата выпечки"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-          />
+          <div className="label-page__when">
+            <input
+              type="date"
+              className="input label-page__date-input"
+              aria-label="Дата изготовления"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
+            <input
+              type="time"
+              className="input label-page__time-input"
+              aria-label="Время изготовления"
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+            />
+          </div>
         )}
       </div>
 
@@ -271,17 +284,4 @@ function readShowDate(): boolean {
   } catch {
     return true
   }
-}
-
-/** Сегодня по местному времени в формате поля даты: ГГГГ-ММ-ДД */
-function todayIso(): string {
-  const d = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
-
-/** ГГГГ-ММ-ДД → ДД.ММ.ГГГГ */
-function isoToRu(iso: string): string {
-  const [y, m, d] = iso.split('-')
-  return `${d}.${m}.${y}`
 }

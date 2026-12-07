@@ -38,6 +38,10 @@ describe('layoutLabel', () => {
     expect(l.ingredients!.fontPx).toBe(27)
     expect(l.overflow).toBe(true)
   })
+  it('строка даты помещается в одну строку на 29 px', () => {
+    const date = layoutLabel({ name: 'Хлеб', ingredients: 'вода', date: '07.12.2026 14:00' }, m).date!
+    expect(m(date, DATE.px, 500)).toBeLessThanOrEqual(LABEL.wPx - 2 * LABEL.marginPx)
+  })
   it('пустой состав — блока нет', () => {
     expect(layoutLabel({ name: 'Хлеб', ingredients: '', date: null }, m).ingredients).toBeNull()
     expect(layoutLabel({ name: 'Хлеб', ingredients: '   ', date: null }, m).ingredients).toBeNull()
@@ -58,8 +62,8 @@ describe('layoutLabel', () => {
     const l = layoutLabel({ name: 'Хлеб', ingredients: 'вода.', date: null }, m)
     expect(l.ingredients!.lines).toEqual(['Состав: вода.'])
   })
-  it('дата подписывается «Испечено:»', () => {
-    expect(layoutLabel({ name: 'Хлеб', ingredients: 'вода', date: '07.12.2026' }, m).date).toBe('Испечено: 07.12.2026')
+  it('дата подписывается «Изготовлено:» (с часом — ТР ТС 022/2011)', () => {
+    expect(layoutLabel({ name: 'Хлеб', ingredients: 'вода', date: '07.12.2026 14:00' }, m).date).toBe('Изготовлено: 07.12.2026 14:00')
     expect(layoutLabel({ name: 'Хлеб', ingredients: 'вода', date: null }, m).date).toBeNull()
   })
   it('не влезший состав обрезается по высоте, а не рисуется за край', () => {

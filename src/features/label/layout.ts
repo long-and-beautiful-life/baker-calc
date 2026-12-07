@@ -218,7 +218,7 @@ export function layoutLabel(
     }
   }
 
-  return { name, headerY, ingredients, date: input.date === null ? null : `Испечено: ${input.date}`, overflow }
+  return { name, headerY, ingredients, date: input.date === null ? null : `Изготовлено: ${input.date}`, overflow }
 }
 
 /**
