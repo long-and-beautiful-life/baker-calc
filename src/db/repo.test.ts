@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from './db'
-import { addIngredient, addProduct, addStage, cloneRecipe, deleteProduct, addStageRef, moveStage, removeItem, removeStage, replaceItemProduct, setItemGrams } from './repo'
+import { addIngredient, addProduct, addStage, cloneRecipe, deleteProduct, addStageRef, moveStage, removeItem, removeStage, replaceItemProduct, setItemGrams, setLabelText } from './repo'
 
 const RID = 'r-rye-wheat'
 const get = async () => (await db.recipes.get(RID))!
@@ -76,6 +76,13 @@ describe('правила этапов', () => {
 })
 
 describe('копия изделия', () => {
+  it('копия не наследует ручные правки этикетки', async () => {
+    await setLabelText(RID, 'name', 'Своё имя')
+    const copyId = (await cloneRecipe(RID))!
+    expect((await get()).label).toBeDefined()
+    expect((await db.recipes.get(copyId))!.label).toBeUndefined()
+  })
+
   it('копирует рецепт с новыми id и переводит ссылки на свои этапы', async () => {
     const copyId = (await cloneRecipe(RID))!
     const src = await get()
@@ -108,5 +115,14 @@ describe('удаление продукта', () => {
     expect(await db.products.get(id)).toBeUndefined()
     await undo!()
     expect(await db.products.get(id)).toMatchObject({ name: 'Кунжут' })
+  })
+})
+
+describe('этикетка', () => {
+  it('правка этикетки сохраняется и снимается', async () => {
+    await setLabelText(RID, 'ingredients', 'мука, вода')
+    expect((await get()).label).toEqual({ ingredients: 'мука, вода' })
+    await setLabelText(RID, 'ingredients', undefined)
+    expect((await get()).label).toBeUndefined()
   })
 })

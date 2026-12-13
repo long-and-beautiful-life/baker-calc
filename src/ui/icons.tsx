@@ -24,4 +24,8 @@ export {
   ChevronLeft as IconBack,
   Search as IconSearch,
   TriangleAlert as IconAlert,
+  /** Этикетка изделия */
+  Tag as IconLabel,
+  /** PDF-файл (этикетка) */
+  FileText as IconPdf,
 } from 'lucide-react'

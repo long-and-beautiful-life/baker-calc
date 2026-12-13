@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import { createAppleSplashScreens, minimal2023Preset } from '@vite-pwa/assets-generator/config'
@@ -9,6 +10,15 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 /** Фон исходной картинки public/icon.png — им же заливаем заставки iOS */
 const ICON_BG = '#9E3D18'
+/**
+ * Самоподписанный сертификат для `npm run lan` (см. .cert/, в git не попадает).
+ * navigator.share с файлами работает только по HTTPS. Нет файлов (CI) — обычный http.
+ */
+const lanHttps =
+  existsSync('.cert/key.pem') && existsSync('.cert/cert.pem')
+    ? { key: readFileSync('.cert/key.pem'), cert: readFileSync('.cert/cert.pem') }
+    : undefined
+
 export default defineConfig({
   base: '/baker-calc/',
   plugins: [
@@ -62,6 +72,7 @@ export default defineConfig({
       },
     }),
   ],
+  preview: { https: lanHttps },
   test: {
     environment: 'node',
   },

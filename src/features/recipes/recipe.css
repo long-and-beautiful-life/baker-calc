@@ -140,11 +140,22 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  text-decoration: none; /* «Этикетка» — ссылка, выглядит как остальные кнопки */
 }
 
 .recipe__actions svg {
   width: 18px;
   height: 18px;
+}
+
+/* Внизу: «Этикетка» — кнопкой на всю ширину, под ней копия и удаление в одну строку (влезает и в 320 px) */
+.recipe__actions--bottom {
+  column-gap: 12px;
+}
+
+.recipe__label-btn {
+  flex-basis: 100%;
+  gap: 8px;
 }
 
 /* ---------- Этап ---------- */
